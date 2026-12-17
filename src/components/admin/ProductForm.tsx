@@ -72,6 +72,12 @@ export default function ProductForm({ product, upload }: { product: Product; upl
         <ImagesField initial={product.images} mode={upload} />
       </Section>
 
+      <Section title="3D-модель">
+        <Field label="Ссылка на .glb" error={errors.model} hint="Покупатель сможет крутить товар. Пусто — на странице будут только фото">
+          <input name="model" defaultValue={product.model ?? ""} className={input} placeholder="/models/hoodie.glb" />
+        </Field>
+      </Section>
+
       <Section title="Размеры и остатки" error={errors.stock}>
         <div className="space-y-2">
           {stock.map((row, i) => (

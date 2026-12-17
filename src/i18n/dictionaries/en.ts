@@ -63,6 +63,16 @@ const en = {
     new: "New",
     priceNote: "Charged in ₸. $ price is indicative.",
     view: "View",
+    priceSoon: "Price coming soon",
+    model: {
+      title: "3D view",
+      hint: "Drag to rotate",
+      loading: "Loading 3D…",
+      front: "Front",
+      back: "Back",
+      zoomIn: "Zoom in",
+      zoomOut: "Zoom out",
+    },
   },
   cart: {
     title: "Cart",

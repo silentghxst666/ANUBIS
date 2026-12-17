@@ -9,6 +9,9 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    // Standalone pattern generators (plain Node scripts, not part of the site).
+    "patterns/**",
+    "tools/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

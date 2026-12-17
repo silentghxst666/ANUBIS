@@ -6,6 +6,7 @@ import { assertLocale, getDictionary } from "@/i18n/get-dictionary";
 import { formatPrice } from "@/lib/format";
 import { getProduct, getProducts, LOW_STOCK, totalStock } from "@/lib/products";
 import ProductVisual from "@/components/ProductVisual";
+import ProductModel from "@/components/ProductModel";
 import AddToCart from "@/components/AddToCart";
 
 export async function generateStaticParams() {
@@ -36,9 +37,10 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
   const status =
     stock === 0 ? t.soldOut : stock <= LOW_STOCK ? t.limited.replace("{n}", String(stock)) : t.inStock;
 
-  const sections = [
+  const allSections = [
     {
       title: t.material,
+      show: Boolean(product.material[lang] || product.weight),
       body: (
         <p>
           {product.material[lang]}
@@ -48,6 +50,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
     },
     {
       title: t.features,
+      show: product.features.length > 0,
       body: (
         <ul className="space-y-1">
           {product.features.map((f) => (
@@ -56,19 +59,28 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
         </ul>
       ),
     },
-    { title: t.care, body: <p>{product.care[lang]}</p> },
-    { title: t.delivery, body: <p>{t.deliveryText}</p> },
+    { title: t.care, show: Boolean(product.care[lang]), body: <p>{product.care[lang]}</p> },
+    { title: t.delivery, show: true, body: <p>{t.deliveryText}</p> },
   ];
+  // Details the owner has not filled in yet are left out rather than shown empty.
+  const sections = allSections.filter((s) => s.show);
 
   return (
     <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_440px] lg:gap-16 lg:py-12">
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid gap-2 self-start sm:grid-cols-2">
+        {product.model && (
+          <div className="sm:col-span-2">
+            <ProductModel url={product.model} name={product.name[lang]} labels={t.model}>
+              <ProductVisual product={product} priority sizes="(min-width: 1024px) 45vw, 100vw" />
+            </ProductModel>
+          </div>
+        )}
         {Array.from({ length: views }, (_, i) => (
           <div key={i} className={views === 1 ? "sm:col-span-2" : undefined}>
             <ProductVisual
               product={product}
               index={i}
-              priority={i === 0}
+              priority={i === 0 && !product.model}
               sizes="(min-width: 1024px) 45vw, 100vw"
             />
           </div>
@@ -89,8 +101,8 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
         </h1>
         <p className="label mt-3 text-muted">{product.sku}</p>
 
-        <p className="mt-6 text-xl tabular-nums">{formatPrice(product.price)}</p>
-        <p className="label mt-1 text-muted">{t.priceNote}</p>
+        <p className="mt-6 text-xl tabular-nums">{product.price > 0 ? formatPrice(product.price) : t.priceSoon}</p>
+        {product.price > 0 && <p className="label mt-1 text-muted">{t.priceNote}</p>}
 
         <div className="label mt-6 flex flex-wrap gap-x-6 gap-y-2">
           <span className="text-muted">

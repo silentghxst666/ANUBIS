@@ -105,7 +105,10 @@ function parseProduct(form: FormData): { product?: Product; fieldErrors: Record<
   const images = form
     .getAll("image")
     .map((v) => String(v))
-    .filter((u) => u.startsWith("https://") || u.startsWith("/uploads/"));
+    .filter((u) => u.startsWith("https://") || u.startsWith("/uploads/") || u.startsWith("/products/"));
+
+  const model = text(form, "model");
+  if (model && !/^(https:\/\/|\/models\/)\S+\.glb$/.test(model)) errors.model = "Нужна ссылка на файл .glb, например /models/hoodie.glb";
 
   if (Object.keys(errors).length) return { fieldErrors: errors };
 
@@ -126,6 +129,7 @@ function parseProduct(form: FormData): { product?: Product; fieldErrors: Record<
       price,
       stock,
       images,
+      model: model || undefined,
       isNew: form.get("isNew") === "on",
       published: form.get("published") === "on",
       position: Number(text(form, "position")) || 0,
@@ -180,9 +184,15 @@ export async function setPublished(form: FormData) {
   const id = Number(form.get("id"));
   if (!Number.isInteger(id)) return;
   const db = await database();
+  const publish = form.get("published") === "true";
+  if (publish) {
+    // Drafts start without a price; send the owner to the form instead of selling for 0.
+    const [row] = await db.select({ price: schema.products.price }).from(schema.products).where(eq(schema.products.id, id));
+    if (!row || row.price <= 0) redirect(`/admin/products/${id}`);
+  }
   await db
     .update(schema.products)
-    .set({ published: form.get("published") === "true", updatedAt: new Date() })
+    .set({ published: publish, updatedAt: new Date() })
     .where(eq(schema.products.id, id));
   refreshStorefront();
 }

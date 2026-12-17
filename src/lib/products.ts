@@ -1,9 +1,10 @@
 import "server-only";
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import type { Locale } from "@/i18n/config";
-import { getDatabase, schema } from "@/db";
+import { getDatabase, schema, type Database } from "@/db";
 import type { NewProductRow, ProductRow } from "@/db/schema";
 import { DEMO_PRODUCTS } from "./demo-products";
+import { HOODIE_DRAFT } from "./drafts";
 
 // The catalog the storefront reads. Products live in the database (managed at /admin);
 // without a database the built-in demo catalog is shown instead.
@@ -35,6 +36,8 @@ export type Product = {
   stock: Record<string, number>;
   /** Image URLs (Vercel Blob, or /uploads/... in local development). Empty = placeholder. */
   images: string[];
+  /** Interactive 3D model (.glb): "/models/..." or an https URL. */
+  model?: string;
   isNew?: boolean;
   /** Hidden from the storefront while false. */
   published: boolean;
@@ -77,6 +80,7 @@ export function fromRow(row: ProductRow): Product {
     price: row.price,
     stock: Object.fromEntries(row.stock.map((e) => [e.size, e.qty])),
     images: row.images,
+    model: row.model ?? undefined,
     isNew: row.isNew,
     published: row.published,
     position: row.position,
@@ -103,11 +107,19 @@ export function toRow(p: Product): Omit<NewProductRow, "id"> {
     price: p.price,
     stock: Object.entries(p.stock).map(([size, qty]) => ({ size, qty })),
     images: p.images,
+    model: p.model ?? null,
     isNew: p.isNew ?? false,
     published: p.published,
     position: p.position,
   };
 }
+
+/**
+ * Preview deployments and local development also show hidden products, so a draft can be
+ * reviewed on a test link before it goes live.
+ */
+const IS_PREVIEW = process.env.VERCEL_ENV === "preview";
+const SHOW_DRAFTS = IS_PREVIEW || process.env.NODE_ENV === "development";
 
 /** Database handle with the demo catalog seeded on first use; null without a database. */
 export async function catalogDb() {
@@ -117,7 +129,20 @@ export async function catalogDb() {
     ready.fresh = false;
     await ready.db.insert(schema.products).values(DEMO_PRODUCTS.map(toRow)).onConflictDoNothing();
   }
+  await addDrafts(ready.db);
   return ready.db;
+}
+
+let draftsAdded = false;
+/** Adds products prepared in code, hidden, exactly once (deleting one in the admin is final). */
+async function addDrafts(db: Database) {
+  // Previews share the live database, so they only show drafts from code (see getAllProducts).
+  if (draftsAdded || IS_PREVIEW) return;
+  const marker = await db.execute(
+    sql`INSERT INTO shop_meta (key) VALUES (${`draft:${HOODIE_DRAFT.slug}`}) ON CONFLICT DO NOTHING RETURNING key`,
+  );
+  if (marker.rows.length) await db.insert(schema.products).values(toRow(HOODIE_DRAFT)).onConflictDoNothing();
+  draftsAdded = true;
 }
 
 /** Every product, including unpublished ones (admin). */
@@ -125,12 +150,13 @@ export async function getAllProducts(): Promise<Product[]> {
   const db = await catalogDb();
   if (!db) return DEMO_PRODUCTS;
   const rows = await db.select().from(schema.products).orderBy(asc(schema.products.position), asc(schema.products.id));
-  return rows.map(fromRow);
+  const all = rows.map(fromRow);
+  return IS_PREVIEW && !all.some((p) => p.slug === HOODIE_DRAFT.slug) ? [HOODIE_DRAFT, ...all] : all;
 }
 
 /** Published products for the storefront, optionally one category. */
 export async function getProducts(category?: Category): Promise<Product[]> {
-  const all = (await getAllProducts()).filter((p) => p.published);
+  const all = (await getAllProducts()).filter((p) => p.published || SHOW_DRAFTS);
   return category ? all.filter((p) => p.category === category) : all;
 }
 
@@ -139,5 +165,6 @@ export async function getProduct(slug: string): Promise<Product | undefined> {
   const db = await catalogDb();
   if (!db) return DEMO_PRODUCTS.find((p) => p.slug === slug);
   const [row] = await db.select().from(schema.products).where(eq(schema.products.slug, slug)).limit(1);
-  return row?.published ? fromRow(row) : undefined;
+  if (!row && IS_PREVIEW && slug === HOODIE_DRAFT.slug) return HOODIE_DRAFT;
+  return row && (row.published || SHOW_DRAFTS) ? fromRow(row) : undefined;
 }

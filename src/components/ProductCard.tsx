@@ -33,6 +33,9 @@ export default function ProductCard({
         <div className="transition-transform duration-[1200ms] ease-[var(--ease-weight)] group-hover:scale-[1.03]">
           <ProductVisual product={product} />
         </div>
+        {product.model && (
+          <span className={`label absolute bottom-3 right-3 ${product.color === "black" ? "text-white" : "text-ink"}`}>3D</span>
+        )}
       </div>
       <div className="mt-4 flex items-baseline gap-3">
         {index !== undefined && (
@@ -40,7 +43,7 @@ export default function ProductCard({
         )}
         <h3 className="text-sm font-semibold uppercase tracking-wide">{product.name[lang]}</h3>
       </div>
-      <p className="mt-1 text-sm tabular-nums">{formatPrice(product.price)}</p>
+      <p className="mt-1 text-sm tabular-nums">{product.price > 0 ? formatPrice(product.price) : dict.product.priceSoon}</p>
       <p className="label mt-2 text-muted">
         {dict.product.colors[product.color]}
         {status && <span className="text-fg"> · {status}</span>}

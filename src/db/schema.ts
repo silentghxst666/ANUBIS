@@ -26,6 +26,8 @@ export const products = pgTable("products", {
   /** Sizes with units in stock, in display order. */
   stock: jsonb("stock").$type<StockEntry[]>().notNull().default([]),
   images: jsonb("images").$type<string[]>().notNull().default([]),
+  /** Interactive 3D model (.glb) shown on the product page; null = photos only. */
+  model: text("model"),
   isNew: boolean("is_new").notNull().default(false),
   published: boolean("published").notNull().default(true),
   /** Lower comes first in the collection. */
@@ -69,6 +71,9 @@ export const CREATE_PRODUCTS_TABLE = `
     updated_at timestamptz NOT NULL DEFAULT now()
   )
 `;
+
+/** Columns added after the first release; safe to repeat on every start. */
+export const ADD_PRODUCT_COLUMNS = "ALTER TABLE products ADD COLUMN IF NOT EXISTS model text";
 
 /** One-row-per-flag table for set-up state (e.g. whether the demo catalog was seeded). */
 export const CREATE_META_TABLE = `
