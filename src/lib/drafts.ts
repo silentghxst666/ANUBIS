@@ -1,7 +1,7 @@
 import type { Product } from "./products";
 
-// Added to the database once, hidden. Price, stock, material and care are left for the owner
-// to fill in at /admin; a product without a price cannot be published.
+// Added to the database once. Shown right away at the owner's request as "price coming soon" and
+// sold out; price, stock, material and care are filled in at /admin.
 export const HOODIE_DRAFT: Product = {
   slug: "fraternite-de-sang-hoodie",
   sku: "ANB-TP-004",
@@ -21,6 +21,6 @@ export const HOODIE_DRAFT: Product = {
   images: ["/products/fraternite-de-sang/front.webp", "/products/fraternite-de-sang/back.webp"],
   model: "/models/fraternite-de-sang.glb",
   isNew: true,
-  published: false,
+  published: true,
   position: -1,
 };

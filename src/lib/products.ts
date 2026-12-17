@@ -134,7 +134,7 @@ export async function catalogDb() {
 }
 
 let draftsAdded = false;
-/** Adds products prepared in code, hidden, exactly once (deleting one in the admin is final). */
+/** Adds products prepared in code exactly once (deleting one in the admin is final). */
 async function addDrafts(db: Database) {
   // Previews share the live database, so they only show drafts from code (see getAllProducts).
   if (draftsAdded || IS_PREVIEW) return;
