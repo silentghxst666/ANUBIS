@@ -4,7 +4,7 @@ import type { Locale } from "@/i18n/config";
 import { getDatabase, schema, type Database } from "@/db";
 import type { NewProductRow, ProductRow } from "@/db/schema";
 import { DEMO_PRODUCTS } from "./demo-products";
-import { HOODIE_DRAFT } from "./drafts";
+import { DRAFTS } from "./drafts";
 
 // The catalog the storefront reads. Products live in the database (managed at /admin);
 // without a database the built-in demo catalog is shown instead.
@@ -138,10 +138,12 @@ let draftsAdded = false;
 async function addDrafts(db: Database) {
   // Previews share the live database, so they only show drafts from code (see getAllProducts).
   if (draftsAdded || IS_PREVIEW) return;
-  const marker = await db.execute(
-    sql`INSERT INTO shop_meta (key) VALUES (${`draft:${HOODIE_DRAFT.slug}`}) ON CONFLICT DO NOTHING RETURNING key`,
-  );
-  if (marker.rows.length) await db.insert(schema.products).values(toRow(HOODIE_DRAFT)).onConflictDoNothing();
+  for (const draft of DRAFTS) {
+    const marker = await db.execute(
+      sql`INSERT INTO shop_meta (key) VALUES (${`draft:${draft.slug}`}) ON CONFLICT DO NOTHING RETURNING key`,
+    );
+    if (marker.rows.length) await db.insert(schema.products).values(toRow(draft)).onConflictDoNothing();
+  }
   draftsAdded = true;
 }
 
@@ -151,7 +153,8 @@ export async function getAllProducts(): Promise<Product[]> {
   if (!db) return DEMO_PRODUCTS;
   const rows = await db.select().from(schema.products).orderBy(asc(schema.products.position), asc(schema.products.id));
   const all = rows.map(fromRow);
-  return IS_PREVIEW && !all.some((p) => p.slug === HOODIE_DRAFT.slug) ? [HOODIE_DRAFT, ...all] : all;
+  if (!IS_PREVIEW) return all;
+  return [...DRAFTS.filter((d) => !all.some((p) => p.slug === d.slug)), ...all];
 }
 
 /** Published products for the storefront, optionally one category. */
@@ -165,6 +168,6 @@ export async function getProduct(slug: string): Promise<Product | undefined> {
   const db = await catalogDb();
   if (!db) return DEMO_PRODUCTS.find((p) => p.slug === slug);
   const [row] = await db.select().from(schema.products).where(eq(schema.products.slug, slug)).limit(1);
-  if (!row && IS_PREVIEW && slug === HOODIE_DRAFT.slug) return HOODIE_DRAFT;
+  if (!row && IS_PREVIEW) return DRAFTS.find((d) => d.slug === slug);
   return row && (row.published || SHOW_DRAFTS) ? fromRow(row) : undefined;
 }

@@ -1,8 +1,8 @@
 import type { Product } from "./products";
 
-// Added to the database once. Shown right away at the owner's request as "price coming soon" and
+// Each is added to the database once. Shown right away at the owner's request as "price coming soon" and
 // sold out; price, stock, material and care are filled in at /admin.
-export const HOODIE_DRAFT: Product = {
+const HOODIE: Product = {
   slug: "fraternite-de-sang-hoodie",
   sku: "ANB-TP-004",
   collection: "001 / ORIGINS",
@@ -24,3 +24,28 @@ export const HOODIE_DRAFT: Product = {
   published: true,
   position: -1,
 };
+
+const OCULUS_TEE: Product = {
+  slug: "oculus-1618-tee",
+  sku: "ANB-TP-005",
+  collection: "001 / ORIGINS",
+  name: { en: "Oculus 1.618 Tee", ru: "Футболка Oculus 1.618" },
+  description: {
+    en: "Black T-shirt. The Eye of Horus drawn inside the golden ratio on the chest; a sun of signs and its number, 1.618, on the back.",
+    ru: "Чёрная футболка. На груди Око Гора, вписанное в золотое сечение; на спине солнце из знаков и его число — 1.618.",
+  },
+  material: { en: "", ru: "" },
+  features: [],
+  care: { en: "", ru: "" },
+  category: "tops",
+  color: "black",
+  price: 0,
+  stock: { S: 0, M: 0, L: 0, XL: 0 },
+  images: ["/products/oculus-1618/front.webp", "/products/oculus-1618/back.webp"],
+  model: "/models/oculus-1618.glb",
+  isNew: true,
+  published: true,
+  position: -1,
+};
+
+export const DRAFTS = [HOODIE, OCULUS_TEE];
