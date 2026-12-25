@@ -1,7 +1,7 @@
 const en = {
   meta: {
     description:
-      "ANUBIS — designer technical apparel. Not made for everyone. Collection 001 / Origins. Almaty.",
+      "ANUBIS — clothing marked with drawings, signs and words. Collection 001, Origins. Almaty.",
   },
   nav: {
     shop: "Collection",
@@ -13,22 +13,20 @@ const en = {
     toDark: "Switch to dark theme",
   },
   home: {
-    kicker: "Collection 001 / Origins",
+    kicker: "Collection 001, Origins",
     // Brand line stays in English in both languages.
     heroTitle: "Not made for everyone.",
-    heroText: "Technical apparel, engineered in silence. Made for the few who notice the difference.",
-    heroCta: "Enter the collection",
-    scroll: "Scroll",
+    heroText: "Clothing marked with drawings, signs and words that do not give themselves away at first sight",
+    heroCta: "View the collection",
     collectionTitle: "Origins",
-    viewAll: "View all objects",
-    manifestoKicker: "Manifesto",
-    manifestoTitle: "Designed in silence. Worn with intent.",
+    viewAll: "Full collection",
+    manifestoTitle: "Every piece carries a sign",
     manifesto:
-      "Every ANUBIS piece starts with a problem — wind, rain, heat, movement — and ends when nothing else can be removed. No season. No crowd. Only the object and the person who wears it.",
+      "On the chest of Oculus 1.618 the Eye of Horus is drawn inside the golden ratio; on the back is a sun made of signs. The Fraternité de Sang hoodie has only three words: brotherhood of blood. The rest is known to whoever wears them.",
     pillars: [
-      { title: "Materials", text: "Membranes, merino blends, heavyweight knits, 4-way stretch weaves." },
-      { title: "Construction", text: "Taped seams, bonded hems, articulated patterns." },
-      { title: "Limited", text: "Small runs. When an object is gone, it is gone." },
+      { title: "Look closely", text: "Turn the hoodie and the tee in 3D and see them from every side." },
+      { title: "Order", text: "Orders are placed on Instagram. We confirm each one personally." },
+      { title: "Receive", text: "Delivery across Almaty. We agree on the method and time after you order." },
     ],
   },
   shop: {
@@ -40,8 +38,8 @@ const en = {
       bottoms: "Bottoms",
       accessories: "Accessories",
     },
-    empty: "Nothing here yet.",
-    items: "objects",
+    empty: "Nothing here yet",
+    items: "Pieces",
   },
   product: {
     size: "Size",
@@ -51,7 +49,7 @@ const en = {
     added: "Added to cart",
     viewCart: "View cart",
     inStock: "In stock",
-    limited: "Limited — {n} left",
+    limited: "{n} left",
     features: "Technology",
     material: "Material",
     care: "Care",
@@ -61,6 +59,9 @@ const en = {
     color: "Color",
     colors: { black: "Black", white: "White" },
     new: "New",
+    availability: "Availability",
+    collection: "Collection",
+    sku: "Item no.",
     priceNote: "Charged in ₸. $ price is indicative.",
     view: "View",
     priceSoon: "Price coming soon",
@@ -93,9 +94,8 @@ const en = {
     deliveryNote: "Delivery across Almaty.",
   },
   footer: {
-    rights: "All rights reserved.",
     city: "Almaty, Kazakhstan",
-    tagline: "Not made for everyone.",
+    tagline: "Not made for everyone",
     instagram: "Instagram",
   },
 };

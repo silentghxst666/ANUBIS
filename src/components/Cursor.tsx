@@ -84,7 +84,7 @@ export default function Cursor({ viewLabel }: { viewLabel: string }) {
           style={{ width: ringSize, height: ringSize, marginLeft: -ringSize / 2, marginTop: -ringSize / 2 }}
         >
           <span
-            className={`label text-[0.6rem] transition-opacity duration-300 ${mode === "view" ? "opacity-100" : "opacity-0"}`}
+            className={`label !text-xs transition-opacity duration-300 ${mode === "view" ? "opacity-100" : "opacity-0"}`}
           >
             {viewLabel}
           </span>

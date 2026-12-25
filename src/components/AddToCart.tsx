@@ -55,7 +55,7 @@ export default function AddToCart({
                 setSize(s);
                 setAdded(false);
               }}
-              className={`h-12 border text-sm transition-colors duration-300 ${
+              className={`h-12 border text-sm transition-colors duration-150 ${
                 selected
                   ? "border-fg bg-fg text-bg"
                   : "border-line hover:border-fg disabled:hover:border-line"
@@ -71,7 +71,7 @@ export default function AddToCart({
         type="button"
         onClick={add}
         disabled={soldOut || !size}
-        className="label mt-4 h-14 w-full bg-fg text-bg transition-opacity duration-300 hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-35"
+        className="label mt-4 h-12 w-full bg-fg text-bg transition-colors duration-150 hover:bg-fg/85 disabled:cursor-not-allowed disabled:bg-surface disabled:text-muted"
       >
         {soldOut ? labels.soldOut : size ? labels.addToCart : labels.selectSize}
       </button>
@@ -79,9 +79,9 @@ export default function AddToCart({
       <div aria-live="polite" className="min-h-6">
         {added && (
           <p className="label mt-3 flex items-center justify-between">
-            <span>✓ {labels.added}</span>
-            <Link href={cartHref} className="underline underline-offset-4 hover:opacity-60">
-              {labels.viewCart} →
+            <span>{labels.added}</span>
+            <Link href={cartHref} className="underline underline-offset-4 hover:text-muted">
+              {labels.viewCart}
             </Link>
           </p>
         )}

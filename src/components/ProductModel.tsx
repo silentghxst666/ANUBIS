@@ -67,14 +67,14 @@ export default function ProductModel({
   const onFail = useCallback(() => setState("failed"), []);
   const send = (kind: ModelCommand["kind"]) => setCommand({ kind, at: Date.now() });
   const ready = state === "ready";
-  const button = "label h-11 min-w-11 px-3 transition-opacity hover:opacity-60";
+  const button = "label h-11 min-w-11 px-3 transition-colors duration-150 hover:text-ink/60";
 
   return (
     <div
       ref={wrap}
       role="group"
       aria-label={`${name} — ${labels.title}`}
-      className="relative aspect-[3/4] w-full overflow-hidden lg:aspect-auto lg:h-[min(calc(100dvh-8.5rem),60rem)] bg-[radial-gradient(circle_at_50%_45%,#3a3a3c,#161617_72%)] text-white"
+      className="relative aspect-[3/4] w-full overflow-hidden lg:aspect-auto lg:h-[min(calc(100dvh-8.5rem),60rem)] bg-stage text-ink"
     >
       <div
         // The photo fills the same stage as the model, so the hand-over is seamless.
@@ -95,7 +95,7 @@ export default function ProductModel({
 
       {state !== "failed" && (
         <div className="pointer-events-none absolute inset-x-0 top-0 p-4">
-          <span className="label opacity-70" aria-live="polite">
+          <span className="label text-ink/65" aria-live="polite">
             {ready ? labels.hint : labels.loading}
           </span>
         </div>

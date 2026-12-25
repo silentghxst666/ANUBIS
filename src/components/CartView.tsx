@@ -52,7 +52,7 @@ export default function CartView({
         <p className="text-muted">{labels.empty}</p>
         <Link
           href={`/${lang}/shop`}
-          className="label mt-6 inline-block border border-fg px-6 py-4 hover:bg-fg hover:text-bg"
+          className="label mt-6 inline-flex h-12 items-center bg-fg px-6 text-bg transition-colors duration-150 hover:bg-fg/85"
         >
           {labels.continue}
         </Link>
@@ -67,16 +67,16 @@ export default function CartView({
           <li key={`${product.slug}-${size}`} className="flex gap-4 py-5">
             <Link
               href={`/${lang}/product/${product.slug}`}
-              className={`relative aspect-[3/4] w-20 shrink-0 overflow-hidden sm:w-24 ${product.color === "black" ? "bg-[#141414]" : "bg-[#ececec]"}`}
+              className={`relative aspect-[4/5] w-20 shrink-0 overflow-hidden sm:w-24 ${product.image ? "bg-stage" : "bg-surface"}`}
             >
               {product.image && (
-                <Image src={product.image} alt={product.name} fill sizes="96px" className="object-cover" />
+                <Image src={product.image} alt={product.name} fill sizes="96px" className={product.image.startsWith("/products/") ? "object-contain" : "object-cover"} />
               )}
             </Link>
             <div className="flex flex-1 flex-col justify-between gap-2">
               <div className="flex justify-between gap-4">
                 <div>
-                  <Link href={`/${lang}/product/${product.slug}`} className="font-semibold hover:opacity-60">
+                  <Link href={`/${lang}/product/${product.slug}`} className="font-medium hover:text-muted">
                     {product.name}
                   </Link>
                   <p className="label mt-1 text-muted">
@@ -119,7 +119,7 @@ export default function CartView({
       </ul>
 
       <div className="mt-8 ml-auto max-w-sm">
-        <div className="flex justify-between text-lg font-semibold">
+        <div className="flex justify-between text-lg font-medium">
           <span>{labels.subtotal}</span>
           <span className="tabular-nums">{formatPrice(subtotal, subtotalUsd)}</span>
         </div>

@@ -52,7 +52,7 @@ export default function ScrollWords({ text, className = "" }: { text: string; cl
           className="transition-opacity duration-500"
           style={{
             // Each word fades in over its own slice of the scroll progress.
-            opacity: `clamp(0.14, calc((var(--progress) * ${words.length} - ${i}) * 1), 1)`,
+            opacity: `clamp(0.25, calc((var(--progress) * ${words.length} - ${i}) * 1), 1)`,
           }}
         >
           {word}{" "}

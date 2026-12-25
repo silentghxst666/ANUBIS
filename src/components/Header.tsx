@@ -6,16 +6,16 @@ import CartLink from "./CartLink";
 import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeToggle from "./ThemeToggle";
 
-// Thin glass bar in the page colour: floats over the 3D hero and every section below.
+// Solid bar in the page colour, so it stays the same over black and white sections.
 export default function Header({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-bg/70 text-fg backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-line bg-bg text-fg">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href={`/${lang}`} aria-label="ANUBIS">
           <Logo />
         </Link>
-        <nav aria-label={dict.nav.menu} className="flex items-center gap-3 sm:gap-8">
-          <Link href={`/${lang}/shop`} className="label transition-opacity hover:opacity-60">
+        <nav aria-label={dict.nav.menu} className="flex items-center gap-4 sm:gap-8">
+          <Link href={`/${lang}/shop`} className="label transition-colors duration-150 hover:text-muted">
             {dict.nav.shop}
           </Link>
           <LanguageSwitcher current={lang} label={dict.nav.language} />

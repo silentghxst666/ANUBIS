@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -44,7 +45,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
       body: (
         <p>
           {product.material[lang]}
-          {product.weight && <span className="label ml-2 text-fg">{product.weight}</span>}
+          {product.weight && <span className="ml-2 text-fg">{product.weight}</span>}
         </p>
       ),
     },
@@ -54,7 +55,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
       body: (
         <ul className="space-y-1">
           {product.features.map((f) => (
-            <li key={f.en}>— {f[lang]}</li>
+            <li key={f.en}>{f[lang]}</li>
           ))}
         </ul>
       ),
@@ -65,18 +66,25 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
   // Details the owner has not filled in yet are left out rather than shown empty.
   const sections = allSections.filter((s) => s.show);
 
+  const facts = [
+    [t.color, t.colors[product.color]],
+    [t.availability, status],
+    [t.collection, product.collection.replace("ORIGINS", "Origins")],
+    [t.sku, product.sku],
+  ];
+
   return (
-    <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_440px] lg:gap-16 lg:py-12">
-      <div className="grid gap-2 self-start sm:grid-cols-2">
+    <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[61.8fr_38.2fr] lg:gap-12 lg:py-12">
+      <div className="grid grid-cols-2 gap-3 self-start sm:gap-4">
         {product.model && (
-          <div className="sm:col-span-2">
+          <div className="col-span-2">
             <ProductModel url={product.model} name={product.name[lang]} labels={t.model}>
               <ProductVisual product={product} priority sizes="(min-width: 1024px) 45vw, 100vw" />
             </ProductModel>
           </div>
         )}
         {Array.from({ length: views }, (_, i) => (
-          <div key={i} className={views === 1 ? "sm:col-span-2" : undefined}>
+          <div key={i} className={views === 1 ? "col-span-2" : i === 0 && !product.model ? "col-span-2 sm:col-span-1" : undefined}>
             <ProductVisual
               product={product}
               index={i}
@@ -88,28 +96,15 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
       </div>
 
       <div className="lg:sticky lg:top-24 lg:self-start">
-        <nav className="label flex gap-2 text-muted" aria-label="Breadcrumb">
-          <Link href={`/${lang}/shop`} className="hover:text-fg">
-            {dict.shop.title}
-          </Link>
-          <span>/</span>
-          <span>{product.collection}</span>
-        </nav>
+        <Link href={`/${lang}/shop`} className="label text-muted transition-colors duration-150 hover:text-fg">
+          {dict.shop.title}
+        </Link>
 
-        <h1 className="mt-6 text-2xl font-display font-medium uppercase leading-[1.15] sm:text-3xl">
-          {product.name[lang]}
-        </h1>
-        <p className="label mt-3 text-muted">{product.sku}</p>
+        <h1 className="font-display mt-4 text-2xl leading-[1.2] sm:text-4xl">{product.name[lang]}</h1>
 
         <p className="mt-6 text-xl tabular-nums">{product.price > 0 ? formatPrice(product.price) : t.priceSoon}</p>
-        {product.price > 0 && <p className="label mt-1 text-muted">{t.priceNote}</p>}
-
-        <div className="label mt-6 flex flex-wrap gap-x-6 gap-y-2">
-          <span className="text-muted">
-            {t.color}: <span className="text-fg">{t.colors[product.color]}</span>
-          </span>
-          <span className={stock <= LOW_STOCK ? "text-fg" : "text-muted"}>● {status}</span>
-        </div>
+        {product.price > 0 && <p className="mt-1 text-sm text-muted">{t.priceNote}</p>}
+        <p className="mt-6 leading-relaxed text-muted">{product.description[lang]}</p>
 
         <AddToCart
           slug={product.slug}
@@ -125,14 +120,21 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
           }}
         />
 
-        <p className="mt-8 leading-relaxed text-muted">{product.description[lang]}</p>
+        <dl className="mt-8 grid grid-cols-[38.2fr_61.8fr] gap-y-2 border-t border-line pt-4 text-sm">
+          {facts.map(([name, value]) => (
+            <Fragment key={name}>
+              <dt className="text-muted">{name}</dt>
+              <dd>{value}</dd>
+            </Fragment>
+          ))}
+        </dl>
 
-        <div className="mt-8 border-t border-line">
+        <div className="mt-4 border-t border-line">
           {sections.map((s, i) => (
             <details key={s.title} className="group border-b border-line" open={i === 0}>
               <summary className="label flex cursor-pointer list-none items-center justify-between py-4 [&::-webkit-details-marker]:hidden">
                 {s.title}
-                <span className="text-base leading-none transition-transform duration-300 group-open:rotate-45">
+                <span className="text-base leading-none transition-transform duration-150 group-open:rotate-45">
                   +
                 </span>
               </summary>

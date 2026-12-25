@@ -1,27 +1,31 @@
 import { Fragment, type CSSProperties } from "react";
 import Link from "next/link";
 import { assertLocale, getDictionary } from "@/i18n/get-dictionary";
-import { getProducts } from "@/lib/products";
+import { formatPrice } from "@/lib/format";
+import { getProducts, type Product } from "@/lib/products";
+import Image from "next/image";
+import GoldenLines from "@/components/GoldenLines";
 import ProductCard from "@/components/ProductCard";
 import Reveal from "@/components/Reveal";
 import HeroScene from "@/components/experience/HeroScene";
-import Marquee from "@/components/Marquee";
 import ScrollWords from "@/components/ScrollWords";
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const lang = assertLocale((await params).lang);
   const dict = await getDictionary(lang);
-  const featured = (await getProducts()).slice(0, 4);
+  // Only pieces that have photos: the first two sit in the golden rectangle, others follow below.
+  const [lead, second, ...others] = (await getProducts()).filter((p) => p.images.length > 0);
+  const more = others.slice(0, 4);
 
   return (
     <>
-      {/* HERO — dark, the monolith in fog. Slides under the glass header. */}
-      <section className="grain relative -mt-14 flex h-[100svh] min-h-[560px] flex-col overflow-hidden border-t border-line bg-bg text-fg">
+      {/* HERO: the silver eye in space. */}
+      <section className="relative flex h-[calc(100svh-3.5rem)] min-h-[560px] flex-col overflow-hidden bg-bg text-fg">
         <HeroScene />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,color-mix(in_srgb,var(--bg)_85%,transparent)_100%)]" />
 
         <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end px-4 pb-10 sm:px-6 sm:pb-14">
-          <p className="intro label text-muted" style={{ "--intro-delay": "900ms" } as CSSProperties}>
+          <p className="intro label text-muted" style={{ "--intro-delay": "200ms" } as CSSProperties}>
             {dict.home.kicker}
           </p>
           <h1
@@ -32,81 +36,132 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               <Fragment key={i}>
                 {i > 0 && " "}
                 <span className="word" aria-hidden>
-                  <span style={{ "--word-delay": `${1000 + i * 140}ms` } as CSSProperties}>{word}</span>
+                  <span style={{ "--word-delay": `${250 + i * 70}ms` } as CSSProperties}>{word}</span>
                 </span>
               </Fragment>
             ))}
           </h1>
           <div
-            className="intro mt-8 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between"
-            style={{ "--intro-delay": "1800ms" } as CSSProperties}
+            className="intro mt-6 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between"
+            style={{ "--intro-delay": "600ms" } as CSSProperties}
           >
-            <p className="max-w-sm text-sm leading-relaxed text-muted">{dict.home.heroText}</p>
+            <p className="max-w-md text-base leading-relaxed text-muted">{dict.home.heroText}</p>
             <Link
               href={`/${lang}/shop`}
-              className="label group flex w-fit items-center gap-4 border border-fg/30 px-6 py-4 backdrop-blur-sm transition-colors duration-500 hover:border-fg hover:bg-fg hover:text-bg"
+              className="label flex h-12 w-fit shrink-0 items-center bg-fg px-6 text-bg transition-colors duration-150 hover:bg-fg/85"
             >
               {dict.home.heroCta}
-              <span className="transition-transform duration-500 group-hover:translate-x-1">→</span>
             </Link>
           </div>
         </div>
       </section>
 
-      <Marquee items={["Not made for everyone", "Collection 001", "Origins", "Almaty"]} />
-
-      {/* COLLECTION — white, the products get full attention. */}
-      <section className="bg-bg">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28">
-          <Reveal className="mb-12 flex items-end justify-between gap-6 border-b border-line pb-6">
-            <div>
-              <p className="label text-muted">{dict.home.kicker}</p>
-              <h2 className="font-display mt-3 text-3xl font-medium uppercase sm:text-5xl">
-                {dict.home.collectionTitle}
-              </h2>
-            </div>
-            <Link href={`/${lang}/shop`} className="label shrink-0 text-muted hover:text-fg">
-              {dict.home.viewAll} →
+      {/* COLLECTION: always on paper, laid out on the golden section. */}
+      <section data-scheme="paper" className="bg-bg text-fg">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
+          <div className="mb-8 flex items-baseline justify-between gap-6">
+            <h2 className="font-display text-3xl sm:text-5xl">{dict.home.collectionTitle}</h2>
+            <Link href={`/${lang}/shop`} className="label shrink-0 underline underline-offset-4 transition-colors duration-150 hover:text-muted">
+              {dict.home.viewAll}
             </Link>
-          </Reveal>
-          <div className="grid grid-cols-2 gap-x-3 gap-y-12 sm:gap-x-6 lg:grid-cols-4">
-            {featured.map((p, i) => (
-              <Reveal key={p.slug} delay={i * 90}>
-                <ProductCard product={p} lang={lang} dict={dict} index={i + 1} />
-              </Reveal>
+          </div>
+
+          {lead && (
+            <Reveal className="relative aspect-[1000/1618] lg:aspect-[1618/1000]">
+              <GoldenLines />
+              <GoldenPiece
+                product={lead}
+                href={`/${lang}/product/${lead.slug}`}
+                name={lead.name[lang]}
+                price={lead.price > 0 ? formatPrice(lead.price) : dict.product.priceSoon}
+                className="left-0 top-0 h-[61.8%] w-full lg:h-full lg:w-[61.8%]"
+                sizes="(min-width: 1024px) 60vw, 100vw"
+                captionClass="inset-x-0 bottom-0"
+              />
+              {second && (
+                <GoldenPiece
+                  product={second}
+                  href={`/${lang}/product/${second.slug}`}
+                  name={second.name[lang]}
+                  price={second.price > 0 ? formatPrice(second.price) : dict.product.priceSoon}
+                  className="left-0 top-[61.8%] h-[38.2%] w-[61.8%] lg:left-[61.8%] lg:top-0 lg:h-[61.8%] lg:w-[38.2%]"
+                  sizes="(min-width: 1024px) 38vw, 62vw"
+                  photoClass="scale-120"
+                  captionClass="bottom-0 left-full w-[61.8%] lg:left-0 lg:w-full"
+                />
+              )}
+            </Reveal>
+          )}
+
+          {more.length > 0 && (
+            <div className="mt-16 grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 lg:grid-cols-4">
+              {more.map((p) => (
+                <ProductCard key={p.slug} product={p} lang={lang} dict={dict} />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* MANIFESTO: always black. */}
+      <section data-scheme="ink" className="bg-bg text-fg">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-20 sm:px-6 sm:py-32 lg:grid-cols-[38.2fr_61.8fr] lg:gap-12">
+          <h2 className="font-display text-2xl leading-[1.2] sm:text-4xl">{dict.home.manifestoTitle}</h2>
+          <ScrollWords text={dict.home.manifesto} className="text-xl leading-relaxed text-fg sm:text-3xl sm:leading-[1.45]" />
+        </div>
+        <div className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 sm:pb-24">
+          <div className="grid gap-8 border-t border-line pt-8 sm:grid-cols-3 sm:gap-12">
+            {dict.home.pillars.map((pillar) => (
+              <div key={pillar.title}>
+                <h3 className="text-base font-medium">{pillar.title}</h3>
+                <p className="mt-2 max-w-xs text-base leading-relaxed text-muted">{pillar.text}</p>
+              </div>
             ))}
           </div>
         </div>
       </section>
-
-      {/* MANIFESTO — dark again, the brand voice. */}
-      <section className="bg-bg text-fg">
-        <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 sm:py-36">
-          <Reveal>
-            <p className="label text-muted">{dict.home.manifestoKicker}</p>
-            <h2 className="font-display mt-6 max-w-4xl text-2xl font-medium uppercase leading-[1.15] sm:text-5xl">
-              {dict.home.manifestoTitle}
-            </h2>
-          </Reveal>
-          <ScrollWords
-            text={dict.home.manifesto}
-            className="mt-12 max-w-2xl text-lg leading-relaxed text-fg sm:ml-auto sm:text-2xl"
-          />
-        </div>
-        <div className="mx-auto grid max-w-7xl border-t border-line sm:grid-cols-3">
-          {dict.home.pillars.map((pillar, i) => (
-            <Reveal
-              key={pillar.title}
-              delay={i * 120}
-              className="border-line px-4 py-12 sm:px-6 [&:not(:first-child)]:border-t sm:[&:not(:first-child)]:border-l sm:[&:not(:first-child)]:border-t-0"
-            >
-              <p className="label text-muted">0{i + 1}</p>
-              <h3 className="font-display mt-6 text-base font-medium uppercase">{pillar.title}</h3>
-              <p className="mt-3 text-sm leading-relaxed text-muted">{pillar.text}</p>
-            </Reveal>
-          ))}
-        </div>
-      </section>
     </>
+  );
+}
+
+/** One square of the golden rectangle: the whole square is the link, the caption sits in its corner. */
+function GoldenPiece({
+  product,
+  href,
+  name,
+  price,
+  className,
+  sizes,
+  captionClass,
+  photoClass = "",
+}: {
+  product: Product;
+  href: string;
+  name: string;
+  price: string;
+  className: string;
+  sizes: string;
+  captionClass: string;
+  photoClass?: string;
+}) {
+  const [front, back] = product.images;
+  const photo = `object-contain contrast-125 p-[2%] pb-[7%] transition-opacity duration-300 ${photoClass}`;
+  return (
+    <Link href={href} data-cursor="view" className={`group absolute ${className}`}>
+      <Image
+        src={front}
+        alt={name}
+        fill
+        sizes={sizes}
+        className={`${photo} ${back ? "pointer-fine:group-hover:opacity-0" : ""}`}
+      />
+      {back && (
+        <Image src={back} alt="" fill sizes={sizes} className={`${photo} opacity-0 pointer-fine:group-hover:opacity-100`} />
+      )}
+      <span className={`label absolute flex flex-col gap-0.5 p-3 sm:p-4 ${captionClass}`}>
+        <span className="sm:text-base">{name}</span>
+        <span className="font-normal text-muted">{price}</span>
+      </span>
+    </Link>
   );
 }

@@ -37,9 +37,9 @@ export default function InstagramCheckout({
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => void copy()}
-        className="label flex h-13 w-full items-center justify-center gap-3 bg-fg text-bg transition-opacity hover:opacity-85"
+        className="label flex h-12 w-full items-center justify-center bg-fg text-bg transition-colors duration-150 hover:bg-fg/85"
       >
-        {labels.checkout} <span aria-hidden>↗</span>
+        {labels.checkout}
       </a>
       <p className="mt-3 text-sm leading-relaxed text-muted">{labels.checkoutNote}</p>
 
@@ -50,7 +50,7 @@ export default function InstagramCheckout({
             <pre className="mt-3 max-h-48 overflow-auto whitespace-pre-wrap font-mono text-xs leading-relaxed text-muted">
               {orderText}
             </pre>
-            <button type="button" onClick={() => void copy()} className="label mt-3 underline underline-offset-4 hover:opacity-60">
+            <button type="button" onClick={() => void copy()} className="label mt-3 underline underline-offset-4 hover:text-muted">
               {labels.copyAgain}
             </button>
           </div>

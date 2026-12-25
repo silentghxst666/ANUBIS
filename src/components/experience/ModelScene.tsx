@@ -149,7 +149,7 @@ export default function ModelScene({
       gl={{ antialias: true, alpha: true }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.5;
+        gl.toneMappingExposure = 1.15;
       }}
     >
       <CameraLights />

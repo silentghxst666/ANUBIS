@@ -17,18 +17,18 @@ export default async function Shop({ params, searchParams }: PageProps<"/[lang]/
   const products = await getProducts(active);
 
   const tab = (selected: boolean) =>
-    `label whitespace-nowrap border-b pb-1 ${selected ? "border-fg" : "border-transparent text-muted hover:text-fg"}`;
+    `label whitespace-nowrap border-b pb-3 transition-colors duration-150 ${selected ? "border-fg" : "border-transparent text-muted hover:text-fg"}`;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
       <div className="flex items-end justify-between gap-4">
-        <h1 className="text-3xl font-display font-medium uppercase sm:text-5xl">{dict.shop.title}</h1>
+        <h1 className="font-display text-3xl sm:text-5xl">{dict.shop.title}</h1>
         <span className="label text-muted tabular-nums">
-          {products.length} {dict.shop.items}
+          {dict.shop.items}: {products.length}
         </span>
       </div>
 
-      <nav className="-mx-4 mt-8 flex gap-6 overflow-x-auto [scrollbar-width:none] border-b border-line px-4 pb-3 sm:mx-0 sm:px-0">
+      <nav className="-mx-4 mt-8 flex gap-6 overflow-x-auto [scrollbar-width:none] border-b border-line px-4 sm:mx-0 sm:px-0">
         <Link href={`/${lang}/shop`} className={tab(!active)}>
           {dict.shop.all}
         </Link>
@@ -42,9 +42,11 @@ export default async function Shop({ params, searchParams }: PageProps<"/[lang]/
       {products.length === 0 ? (
         <p className="py-24 text-center text-muted">{dict.shop.empty}</p>
       ) : (
-        <div className="mt-10 grid grid-cols-2 gap-x-3 gap-y-12 sm:gap-x-6 lg:grid-cols-4">
-          {products.map((p, i) => (
-            <ProductCard key={p.slug} product={p} lang={lang} dict={dict} index={i + 1} />
+        <div className="mt-8 grid grid-flow-dense grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 lg:grid-cols-4">
+          {products.map((p) => (
+            <div key={p.slug} className={p.model ? "col-span-2" : undefined}>
+              <ProductCard product={p} lang={lang} dict={dict} featured={Boolean(p.model)} />
+            </div>
           ))}
         </div>
       )}
