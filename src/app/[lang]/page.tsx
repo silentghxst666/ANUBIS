@@ -1,14 +1,21 @@
 import { Fragment, type CSSProperties } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { assertLocale, getDictionary } from "@/i18n/get-dictionary";
 import { formatPrice } from "@/lib/format";
+import { INSTAGRAM_PROFILE_URL } from "@/lib/contact";
 import { getProducts, type Product } from "@/lib/products";
+import { jsonLd, pageAlternates, SITE_URL } from "@/lib/site";
 import Image from "next/image";
 import GoldenLines from "@/components/GoldenLines";
 import ProductCard from "@/components/ProductCard";
 import Reveal from "@/components/Reveal";
 import HeroScene from "@/components/experience/HeroScene";
 import ScrollWords from "@/components/ScrollWords";
+
+export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
+  return { alternates: pageAlternates(assertLocale((await params).lang)) };
+}
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const lang = assertLocale((await params).lang);
@@ -19,6 +26,17 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLd({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "ANUBIS",
+          url: SITE_URL,
+          logo: `${SITE_URL}/brand/icon-512.png`,
+          sameAs: [INSTAGRAM_PROFILE_URL],
+        })}
+      />
       {/* HERO: the silver eye in space. */}
       <section className="relative flex h-[calc(100svh-3.5rem)] min-h-[560px] flex-col overflow-hidden bg-bg text-fg">
         <HeroScene />

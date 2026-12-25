@@ -43,6 +43,7 @@ async function connect(): Promise<Ready> {
   await db.execute(sql.raw(schema.CREATE_PRODUCTS_TABLE));
   await db.execute(sql.raw(schema.ADD_PRODUCT_COLUMNS));
   await db.execute(sql.raw(schema.CREATE_META_TABLE));
+  for (const statement of schema.CREATE_VISIT_TABLES) await db.execute(sql.raw(statement));
   // Inserting the marker succeeds exactly once per database, which makes seeding idempotent
   // even if several server instances start at the same time.
   const marker = await db.execute(

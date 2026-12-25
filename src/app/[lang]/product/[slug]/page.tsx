@@ -6,6 +6,7 @@ import { locales } from "@/i18n/config";
 import { assertLocale, getDictionary } from "@/i18n/get-dictionary";
 import { formatPrice } from "@/lib/format";
 import { getProduct, getProducts, LOW_STOCK, totalStock } from "@/lib/products";
+import { jsonLd, pageAlternates, SITE_URL } from "@/lib/site";
 import ProductVisual from "@/components/ProductVisual";
 import ProductModel from "@/components/ProductModel";
 import AddToCart from "@/components/AddToCart";
@@ -22,7 +23,11 @@ export async function generateMetadata({
   const product = await getProduct(slug);
   if (!product) return {};
   const locale = assertLocale(lang);
-  return { title: product.name[locale], description: product.description[locale] };
+  return {
+    title: product.name[locale],
+    description: product.description[locale],
+    alternates: pageAlternates(locale, `/product/${slug}`),
+  };
 }
 
 export default async function ProductPage({ params }: PageProps<"/[lang]/product/[slug]">) {
@@ -73,8 +78,32 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
     [t.sku, product.sku],
   ];
 
+  const url = `${SITE_URL}/${lang}/product/${slug}`;
+  const structured = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name[lang],
+    description: product.description[lang],
+    sku: product.sku,
+    url,
+    image: product.images.map((src) => new URL(src, SITE_URL).href),
+    brand: { "@type": "Brand", name: "ANUBIS" },
+    color: t.colors[product.color],
+    // No offer until there is a real price.
+    ...(product.price > 0 && {
+      offers: {
+        "@type": "Offer",
+        url,
+        price: product.price,
+        priceCurrency: "KZT",
+        availability: `https://schema.org/${stock > 0 ? "InStock" : "OutOfStock"}`,
+      },
+    }),
+  };
+
   return (
     <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[61.8fr_38.2fr] lg:gap-12 lg:py-12">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structured)} />
       <div className="grid grid-cols-2 gap-3 self-start sm:gap-4">
         {product.model && (
           <div className="col-span-2">

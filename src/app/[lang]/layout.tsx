@@ -5,6 +5,8 @@ import { assertLocale, getDictionary } from "@/i18n/get-dictionary";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Cursor from "@/components/Cursor";
+import VisitCounter from "@/components/VisitCounter";
+import { SITE_URL } from "@/lib/site";
 import { themeBootScript } from "@/lib/theme";
 import { BRAND_ICONS } from "@/lib/brand";
 // Self-hosted fonts (Latin + Cyrillic), bundled from npm — no runtime call to Google Fonts.
@@ -21,10 +23,9 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   const lang = assertLocale((await params).lang);
   const dict = await getDictionary(lang);
   return {
-    metadataBase: new URL("https://sibuna.net"),
-    title: { default: "ANUBIS", template: "%s — ANUBIS" },
+    metadataBase: new URL(SITE_URL),
+    title: { default: dict.meta.title, template: "%s — ANUBIS" },
     description: dict.meta.description,
-    alternates: { languages: { en: "/en", ru: "/ru" } },
     icons: BRAND_ICONS,
     openGraph: {
       type: "website",
@@ -32,7 +33,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
       locale: lang === "ru" ? "ru_RU" : "en_US",
       images: [{ url: "/brand/og-image.png", width: 1200, height: 630, alt: "ANUBIS — Not made for everyone." }],
     },
-    twitter: { card: "summary_large_image", images: ["/brand/og-image.png"] },
+    // The picture itself falls back to the Open Graph one, which product pages replace.
+    twitter: { card: "summary_large_image" },
   };
 }
 
@@ -59,6 +61,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           {children}
         </main>
         <Footer dict={dict} />
+        <VisitCounter />
         <Cursor viewLabel={dict.product.view} />
       </body>
     </html>

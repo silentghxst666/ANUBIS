@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { addToCart } from "@/lib/cart";
+import { track } from "@/lib/track";
 
 type Labels = {
   size: string;
@@ -32,6 +33,7 @@ export default function AddToCart({
   function add() {
     if (!size) return;
     addToCart(slug, size);
+    track("cart");
     setAdded(true);
   }
 

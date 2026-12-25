@@ -1,5 +1,6 @@
 const en = {
   meta: {
+    title: "ANUBIS — clothing with meaning, Almaty",
     description:
       "ANUBIS — clothing marked with drawings, signs and words. Collection 001, Origins. Almaty.",
   },

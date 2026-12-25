@@ -44,6 +44,7 @@ export async function logout() {
 /** Rebuild every storefront page that could show products. */
 function refreshStorefront() {
   revalidatePath("/[lang]", "layout");
+  revalidatePath("/sitemap.xml");
   revalidatePath("/admin");
 }
 

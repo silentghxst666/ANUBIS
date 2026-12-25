@@ -2,6 +2,7 @@ import type { Dictionary } from "./en";
 
 const ru: Dictionary = {
   meta: {
+    title: "ANUBIS — одежда со смыслом, Алматы",
     description:
       "ANUBIS — одежда с чертежами, знаками и надписями. Коллекция 001, Origins. Алматы.",
   },

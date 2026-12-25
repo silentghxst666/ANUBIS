@@ -5,7 +5,8 @@ import { requireAdmin } from "@/lib/admin-session";
 import { blobAuth } from "@/lib/blob";
 import { formatPrice } from "@/lib/format";
 import { getAllProducts, totalStock } from "@/lib/products";
-import { logout, setPublished } from "./actions";
+import AdminHeader from "@/components/admin/AdminHeader";
+import { setPublished } from "./actions";
 
 export const metadata = { title: "Товары" };
 
@@ -19,25 +20,8 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-6">
-        <div>
-          <p className="font-display text-lg font-normal leading-none tracking-[0.08em]">ANUBIS</p>
-          <h1 className="mt-3 text-2xl font-semibold">Товары</h1>
-        </div>
-        <div className="flex items-center gap-3">
-          <Link href="/" className="label text-muted hover:text-fg" target="_blank">
-            Открыть сайт ↗
-          </Link>
-          <form action={logout}>
-            <button className="label border border-line px-4 py-3 hover:border-fg">Выйти</button>
-          </form>
-          {databaseMode !== "none" && (
-            <Link href="/admin/products/new" className="label bg-fg px-5 py-3 text-bg hover:opacity-85">
-              + Новый товар
-            </Link>
-          )}
-        </div>
-      </header>
+      <h1 className="sr-only">Товары</h1>
+      <AdminHeader active="products" />
 
       {databaseMode === "none" && (
         <Notice>
@@ -72,7 +56,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
               return (
                 <tr key={p.slug} className="border-b border-line align-middle">
                   <td className="py-3 pr-4">
-                    <div className={`relative h-14 w-11 overflow-hidden ${p.color === "black" ? "bg-[#141414]" : "bg-[#ececec]"}`}>
+                    <div className={`relative h-14 w-11 overflow-hidden ${p.images[0] || p.color === "white" ? "bg-stage" : "bg-[#141414]"}`}>
                       {p.images[0] && (
                         // eslint-disable-next-line @next/next/no-img-element -- tiny admin thumbnail
                         <img src={p.images[0]} alt="" className="h-full w-full object-cover" />
@@ -84,7 +68,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
                     <p className="label mt-1 text-muted">{p.sku}</p>
                   </td>
                   <td className="py-3 pr-4 text-muted">{CATEGORY_RU[p.category]}</td>
-                  <td className="py-3 pr-4 tabular-nums">{formatPrice(p.price)}</td>
+                  <td className="py-3 pr-4 tabular-nums">{p.price > 0 ? formatPrice(p.price) : <span className="text-muted">Не указана</span>}</td>
                   <td className={`py-3 pr-4 tabular-nums ${stock === 0 ? "text-red-700" : ""}`}>
                     {stock} шт.
                     <span className="label ml-2 text-muted">

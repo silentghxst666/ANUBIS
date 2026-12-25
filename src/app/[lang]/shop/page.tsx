@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { assertLocale, getDictionary } from "@/i18n/get-dictionary";
 import { categories, getProducts, isCategory } from "@/lib/products";
+import { pageAlternates } from "@/lib/site";
 import ProductCard from "@/components/ProductCard";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/shop">): Promise<Metadata> {
-  const dict = await getDictionary(assertLocale((await params).lang));
-  return { title: dict.shop.title };
+  const lang = assertLocale((await params).lang);
+  const dict = await getDictionary(lang);
+  return { title: dict.shop.title, alternates: pageAlternates(lang, "/shop") };
 }
 
 export default async function Shop({ params, searchParams }: PageProps<"/[lang]/shop">) {

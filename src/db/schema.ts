@@ -82,3 +82,20 @@ export const CREATE_META_TABLE = `
     created_at timestamptz NOT NULL DEFAULT now()
   )
 `;
+
+/** Visit counter (see lib/stats.ts): one row per page view or click, without anything identifying. */
+export const CREATE_VISIT_TABLES = [
+  `CREATE TABLE IF NOT EXISTS visits (
+    id bigserial PRIMARY KEY,
+    day text NOT NULL,
+    visitor text NOT NULL,
+    event text NOT NULL,
+    page text NOT NULL,
+    slug text,
+    lang text NOT NULL,
+    source text,
+    device text NOT NULL
+  )`,
+  "CREATE INDEX IF NOT EXISTS visits_day_visitor ON visits (day, visitor)",
+  "CREATE TABLE IF NOT EXISTS visit_salts (day text PRIMARY KEY, salt text NOT NULL)",
+];
