@@ -4,7 +4,7 @@ import type { Locale } from "@/i18n/config";
 import { getDatabase, schema, type Database } from "@/db";
 import type { NewProductRow, ProductRow } from "@/db/schema";
 import { DEMO_PRODUCTS } from "./demo-products";
-import { DRAFTS, OCULUS_TEE, OCULUS_TEE_V1 } from "./drafts";
+import { DRAFTS, OCULUS_TEE, OCULUS_TEE_VERSIONS } from "./drafts";
 
 // The catalog the storefront reads. Products live in the database (managed at /admin);
 // without a database the built-in demo catalog is shown instead.
@@ -163,10 +163,9 @@ async function runCatalogUpdates(db: Database) {
     WHERE slug IN (${demoSlugs}) AND images = '[]'::jsonb AND EXISTS (SELECT 1 FROM marker)
   `);
   // The Oculus tee as it really is: oversized cut and the final print.
-  const old = OCULUS_TEE_V1;
-  await db.execute(sql`
+  for (const old of OCULUS_TEE_VERSIONS) await db.execute(sql`
     WITH marker AS (
-      INSERT INTO shop_meta (key) VALUES ('update:oculus-oversize') ON CONFLICT DO NOTHING RETURNING key
+      INSERT INTO shop_meta (key) VALUES (${old.marker}) ON CONFLICT DO NOTHING RETURNING key
     )
     UPDATE products SET
       model = CASE WHEN model = ${old.model} THEN ${OCULUS_TEE.model} ELSE model END,

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { BRAND_ICONS } from "@/lib/brand";
 import "@fontsource-variable/manrope";
 import "@fontsource-variable/jetbrains-mono";
-import "@fontsource-variable/unbounded";
+import "@fontsource/spectral/300.css";
+import "@fontsource/spectral/500.css";
 import "../globals.css";
 
 // Separate root layout: the admin is Russian-only, always light, and never indexed.

@@ -21,7 +21,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-6">
         <div>
-          <p className="font-display text-sm font-medium tracking-[0.28em]">ANUBIS</p>
+          <p className="font-display text-lg font-medium leading-none tracking-[0.06em]">ANUBIS</p>
           <h1 className="mt-3 text-2xl font-semibold">Товары</h1>
         </div>
         <div className="flex items-center gap-3">

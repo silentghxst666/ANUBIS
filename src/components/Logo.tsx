@@ -15,7 +15,7 @@ export default function Logo({ className = "" }: { className?: string }) {
     <span className={`flex items-center gap-2.5 ${className}`}>
       <Sigil className="h-7 w-7 sm:h-6 sm:w-6" />
       {/* Phones show the sigil alone so the navigation fits. */}
-      <span className="hidden font-display text-sm font-medium tracking-[0.12em] sm:inline">ANUBIS</span>
+      <span className="hidden font-display text-lg font-medium leading-none tracking-[0.06em] sm:inline">ANUBIS</span>
     </span>
   );
 }

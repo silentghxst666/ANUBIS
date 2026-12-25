@@ -16,8 +16,8 @@ const ru: Dictionary = {
   },
   home: {
     kicker: "Коллекция 001, Origins",
-    heroTitle: "Not made for everyone.",
-    heroText: "Одежда с чертежами, знаками и надписями, которые не раскрываются с первого взгляда",
+    heroTitle: "Смысл виден не сразу",
+    heroText: "Одежда с чертежами, знаками и надписями",
     heroCta: "Смотреть коллекцию",
     collectionTitle: "Origins",
     viewAll: "Вся коллекция",

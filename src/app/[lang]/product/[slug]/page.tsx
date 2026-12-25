@@ -100,7 +100,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
           {dict.shop.title}
         </Link>
 
-        <h1 className="font-display mt-4 text-2xl leading-[1.2] sm:text-4xl">{product.name[lang]}</h1>
+        <h1 className="font-display mt-4 text-balance text-4xl leading-[1.1] sm:text-5xl">{product.name[lang]}</h1>
 
         <p className="mt-6 text-xl tabular-nums">{product.price > 0 ? formatPrice(product.price) : t.priceSoon}</p>
         {product.price > 0 && <p className="mt-1 text-sm text-muted">{t.priceNote}</p>}

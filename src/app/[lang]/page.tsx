@@ -29,7 +29,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             {dict.home.kicker}
           </p>
           <h1
-            className="font-display mt-5 max-w-4xl font-medium text-[clamp(1.9rem,6.2vw,5rem)] uppercase leading-[1.02]"
+            className="font-display mt-4 max-w-4xl text-balance text-[clamp(3rem,7.4vw,6.75rem)] leading-[1]"
             aria-label={dict.home.heroTitle}
           >
             {dict.home.heroTitle.split(" ").map((word, i) => (
@@ -60,7 +60,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <section data-scheme="paper" className="bg-bg text-fg">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
           <div className="mb-8 flex items-baseline justify-between gap-6">
-            <h2 className="font-display text-3xl sm:text-5xl">{dict.home.collectionTitle}</h2>
+            <h2 className="font-display text-4xl leading-none sm:text-6xl">{dict.home.collectionTitle}</h2>
             <Link href={`/${lang}/shop`} className="label shrink-0 underline underline-offset-4 transition-colors duration-150 hover:text-muted">
               {dict.home.viewAll}
             </Link>
@@ -106,7 +106,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       {/* MANIFESTO: always black. */}
       <section data-scheme="ink" className="bg-bg text-fg">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-20 sm:px-6 sm:py-32 lg:grid-cols-[38.2fr_61.8fr] lg:gap-12">
-          <h2 className="font-display text-2xl leading-[1.2] sm:text-4xl">{dict.home.manifestoTitle}</h2>
+          <h2 className="font-display text-balance text-4xl leading-[1.1] sm:text-5xl">{dict.home.manifestoTitle}</h2>
           <ScrollWords text={dict.home.manifesto} className="text-xl leading-relaxed text-fg sm:text-3xl sm:leading-[1.45]" />
         </div>
         <div className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 sm:pb-24">

@@ -16,7 +16,7 @@
   --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
   /* Display face for the wordmark, headlines and section titles. Swap here to change it site-wide. */
-  --font-display: "Unbounded Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Spectral", ui-serif, Georgia, serif;
 
   --ease-weight: cubic-bezier(0.16, 0.84, 0.24, 1);
 }
@@ -82,10 +82,11 @@ body {
   outline-offset: 3px;
 }
 
-/* Headlines: wide geometric face (Unbounded), set in capitals. */
+/* Headlines and wordmark: Spectral, a light book serif that echoes the lettering on the hoodie. */
 @utility font-display {
   font-family: var(--font-display);
-  letter-spacing: 0;
+  font-weight: 300;
+  letter-spacing: -0.015em;
 }
 
 /* Small interface text: navigation, buttons, captions. */
@@ -132,7 +133,9 @@ body {
   display: inline-block;
   overflow: hidden;
   vertical-align: bottom;
-  padding-bottom: 0.06em;
+  /* Room for descenders inside the mask. */
+  padding-bottom: 0.24em;
+  margin-bottom: -0.24em;
 }
 .word > span {
   display: inline-block;

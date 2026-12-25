@@ -11,7 +11,7 @@ export default async function LoginPage() {
   return (
     <main className="flex min-h-dvh items-center justify-center px-4">
       <div className="w-full max-w-sm">
-        <p className="font-display text-sm font-medium tracking-[0.28em]">ANUBIS</p>
+        <p className="font-display text-lg font-medium leading-none tracking-[0.06em]">ANUBIS</p>
         <h1 className="mt-8 text-2xl font-semibold">Вход в админку</h1>
         {isAdminConfigured() ? (
           <LoginForm />

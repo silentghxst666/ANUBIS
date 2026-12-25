@@ -41,15 +41,16 @@ const OCULUS_TEE: Product = {
   color: "black",
   price: 0,
   stock: { S: 0, M: 0, L: 0, XL: 0 },
-  images: ["/products/oculus-1618/oversize-front.webp", "/products/oculus-1618/oversize-back.webp"],
-  model: "/models/oculus-1618-oversize.glb",
+  images: ["/products/oculus-1618/oversize-front.webp", "/products/oculus-1618/anubis-back.webp"],
+  model: "/models/oculus-1618-anubis.glb",
   isNew: true,
   published: true,
   position: -1,
 };
 
-/** What the first version of the tee was stored with; replaced once, unless edited in the admin since. */
-export const OCULUS_TEE_V1 = {
+/** What earlier versions of the tee were stored with; replaced once, unless edited in the admin since. */
+const OCULUS_TEE_V1 = {
+  marker: "update:oculus-oversize",
   model: "/models/oculus-1618.glb",
   images: ["/products/oculus-1618/front.webp", "/products/oculus-1618/back.webp"],
   description: {
@@ -58,5 +59,14 @@ export const OCULUS_TEE_V1 = {
   },
 };
 
+/** The oversized cut, still with the old label under the back print. */
+const OCULUS_TEE_V2 = {
+  marker: "update:oculus-anubis",
+  model: "/models/oculus-1618-oversize.glb",
+  images: ["/products/oculus-1618/oversize-front.webp", "/products/oculus-1618/oversize-back.webp"],
+  description: OCULUS_TEE.description,
+};
+
+export const OCULUS_TEE_VERSIONS = [OCULUS_TEE_V1, OCULUS_TEE_V2];
 export { OCULUS_TEE };
 export const DRAFTS = [HOODIE, OCULUS_TEE];

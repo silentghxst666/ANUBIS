@@ -14,9 +14,8 @@ const en = {
   },
   home: {
     kicker: "Collection 001, Origins",
-    // Brand line stays in English in both languages.
-    heroTitle: "Not made for everyone.",
-    heroText: "Clothing marked with drawings, signs and words that do not give themselves away at first sight",
+    heroTitle: "Look twice",
+    heroText: "Clothing marked with drawings, signs and words",
     heroCta: "View the collection",
     collectionTitle: "Origins",
     viewAll: "Full collection",
@@ -95,6 +94,7 @@ const en = {
   },
   footer: {
     city: "Almaty, Kazakhstan",
+    // Brand line stays in English in both languages.
     tagline: "Not made for everyone",
     instagram: "Instagram",
   },

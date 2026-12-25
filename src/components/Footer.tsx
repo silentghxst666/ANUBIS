@@ -20,7 +20,7 @@ export default function Footer({ dict }: { dict: Dictionary }) {
         </div>
         {/* The wordmark spans the full column at every width. */}
         <div className="@container mt-16 sm:mt-24">
-          <p aria-label="ANUBIS" className="font-display -ml-[0.02em] whitespace-nowrap text-[21.1cqw] font-medium leading-[0.8]">
+          <p aria-label="ANUBIS" className="font-display whitespace-nowrap -ml-[0.02em] text-[27cqw] leading-[0.8]">
             ANUBIS
           </p>
         </div>

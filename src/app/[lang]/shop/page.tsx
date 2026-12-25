@@ -25,7 +25,7 @@ export default async function Shop({ params, searchParams }: PageProps<"/[lang]/
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
       <div className="flex items-end justify-between gap-4">
-        <h1 className="font-display text-3xl sm:text-5xl">{dict.shop.title}</h1>
+        <h1 className="font-display text-4xl leading-[1.1] sm:text-6xl">{dict.shop.title}</h1>
         <span className="label text-muted tabular-nums">
           {dict.shop.items}: {products.length}
         </span>
