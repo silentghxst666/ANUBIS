@@ -26,6 +26,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     metadataBase: new URL(SITE_URL),
     title: { default: dict.meta.title, template: "%s — ANUBIS" },
     description: dict.meta.description,
+    // Proves to Yandex Webmaster that the site is ours; keep it, or the access is lost.
+    verification: { yandex: "1b461380c346c30b" },
     icons: BRAND_ICONS,
     openGraph: {
       type: "website",
