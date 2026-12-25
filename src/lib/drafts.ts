@@ -31,8 +31,8 @@ const OCULUS_TEE: Product = {
   collection: "001 / ORIGINS",
   name: { en: "Oculus 1.618 Tee", ru: "Футболка Oculus 1.618" },
   description: {
-    en: "Black T-shirt. The Eye of Horus drawn inside the golden ratio on the chest; a sun of signs and its number, 1.618, on the back.",
-    ru: "Чёрная футболка. На груди Око Гора, вписанное в золотое сечение; на спине солнце из знаков и его число — 1.618.",
+    en: "Black oversized T-shirt. The Eye of Horus drawn inside the golden ratio on the chest; a sun of signs and its number, 1.618, on the back.",
+    ru: "Чёрная футболка оверсайз. На груди Око Гора, вписанное в золотое сечение; на спине солнце из знаков и его число — 1.618.",
   },
   material: { en: "", ru: "" },
   features: [],
@@ -41,11 +41,22 @@ const OCULUS_TEE: Product = {
   color: "black",
   price: 0,
   stock: { S: 0, M: 0, L: 0, XL: 0 },
-  images: ["/products/oculus-1618/front.webp", "/products/oculus-1618/back.webp"],
-  model: "/models/oculus-1618.glb",
+  images: ["/products/oculus-1618/oversize-front.webp", "/products/oculus-1618/oversize-back.webp"],
+  model: "/models/oculus-1618-oversize.glb",
   isNew: true,
   published: true,
   position: -1,
 };
 
+/** What the first version of the tee was stored with; replaced once, unless edited in the admin since. */
+export const OCULUS_TEE_V1 = {
+  model: "/models/oculus-1618.glb",
+  images: ["/products/oculus-1618/front.webp", "/products/oculus-1618/back.webp"],
+  description: {
+    en: "Black T-shirt. The Eye of Horus drawn inside the golden ratio on the chest; a sun of signs and its number, 1.618, on the back.",
+    ru: "Чёрная футболка. На груди Око Гора, вписанное в золотое сечение; на спине солнце из знаков и его число — 1.618.",
+  },
+};
+
+export { OCULUS_TEE };
 export const DRAFTS = [HOODIE, OCULUS_TEE];

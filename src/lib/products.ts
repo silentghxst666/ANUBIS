@@ -4,7 +4,7 @@ import type { Locale } from "@/i18n/config";
 import { getDatabase, schema, type Database } from "@/db";
 import type { NewProductRow, ProductRow } from "@/db/schema";
 import { DEMO_PRODUCTS } from "./demo-products";
-import { DRAFTS } from "./drafts";
+import { DRAFTS, OCULUS_TEE, OCULUS_TEE_V1 } from "./drafts";
 
 // The catalog the storefront reads. Products live in the database (managed at /admin);
 // without a database the built-in demo catalog is shown instead.
@@ -144,7 +144,41 @@ async function addDrafts(db: Database) {
     );
     if (marker.rows.length) await db.insert(schema.products).values(toRow(draft)).onConflictDoNothing();
   }
+  await runCatalogUpdates(db);
   draftsAdded = true;
+}
+
+/**
+ * One-off changes to stored products. The marker and the update are one statement, so each runs
+ * exactly once and anything changed later in the admin stays as it is.
+ */
+async function runCatalogUpdates(db: Database) {
+  // Demo pieces are hidden, not deleted: they can be shown again in the admin.
+  const demoSlugs = sql.join(DEMO_PRODUCTS.map((p) => sql`${p.slug}`), sql`, `);
+  await db.execute(sql`
+    WITH marker AS (
+      INSERT INTO shop_meta (key) VALUES ('update:hide-demo') ON CONFLICT DO NOTHING RETURNING key
+    )
+    UPDATE products SET published = false, updated_at = now()
+    WHERE slug IN (${demoSlugs}) AND images = '[]'::jsonb AND EXISTS (SELECT 1 FROM marker)
+  `);
+  // The Oculus tee as it really is: oversized cut and the final print.
+  const old = OCULUS_TEE_V1;
+  await db.execute(sql`
+    WITH marker AS (
+      INSERT INTO shop_meta (key) VALUES ('update:oculus-oversize') ON CONFLICT DO NOTHING RETURNING key
+    )
+    UPDATE products SET
+      model = CASE WHEN model = ${old.model} THEN ${OCULUS_TEE.model} ELSE model END,
+      images = CASE WHEN images = ${JSON.stringify(old.images)}::jsonb
+        THEN ${JSON.stringify(OCULUS_TEE.images)}::jsonb ELSE images END,
+      description_en = CASE WHEN description_en = ${old.description.en}
+        THEN ${OCULUS_TEE.description.en} ELSE description_en END,
+      description_ru = CASE WHEN description_ru = ${old.description.ru}
+        THEN ${OCULUS_TEE.description.ru} ELSE description_ru END,
+      updated_at = now()
+    WHERE slug = ${OCULUS_TEE.slug} AND EXISTS (SELECT 1 FROM marker)
+  `);
 }
 
 /** Every product, including unpublished ones (admin). */

@@ -5,9 +5,9 @@ import { ALL_EXTENSIONS, EXTTextureWebP } from "@gltf-transform/extensions";
 import { weld, simplify, normals, meshopt } from "@gltf-transform/functions";
 import { MeshoptSimplifier, MeshoptEncoder, MeshoptDecoder } from "meshoptimizer";
 await MeshoptSimplifier.ready; await MeshoptEncoder.ready;
-const W=824,H=680,CX=412,CY=339,SC=1.76/791;
+const W=940,H=870,CX=470,CY=432,SC=1.76/903;
 const buf=(n,T)=>{const b=fs.readFileSync(n);return new T(b.buffer.slice(b.byteOffset,b.byteOffset+b.length))};
-const pos=buf("tee/pos.bin",Float32Array); let f=buf("tee/f.bin",Uint32Array); const part=buf("tee/part.bin",Uint8Array);
+const pos=buf("tee2/pos.bin",Float32Array); let f=buf("tee2/f.bin",Uint32Array); const part=buf("tee2/part.bin",Uint8Array);
 const P=new Float32Array(pos.length);
 for(let i=0;i<pos.length;i+=3){P[i]=(pos[i]-CX)*SC;P[i+1]=-(pos[i+1]-CY)*SC;P[i+2]=pos[i+2]*SC}
 // orient outward: signed volume
@@ -24,7 +24,7 @@ const N=new Float32Array(P.length);
 for(let i=0;i<f.length;i+=3){const a=f[i]*3,b=f[i+1]*3,c=f[i+2]*3;const u=[P[b]-P[a],P[b+1]-P[a+1],P[b+2]-P[a+2]],v=[P[c]-P[a],P[c+1]-P[a+1],P[c+2]-P[a+2]];const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];for(const q of[a,b,c]){N[q]+=n[0];N[q+1]+=n[1];N[q+2]+=n[2]}}
 for(let i=0;i<N.length;i+=3){const l=Math.hypot(N[i],N[i+1],N[i+2])||1;N[i]/=l;N[i+1]/=l;N[i+2]/=l}
 const doc=new Document(); const buffer=doc.createBuffer(); doc.createExtension(EXTTextureWebP).setRequired(true);
-const tex=async(file,q,name)=>doc.createTexture(name).setMimeType("image/webp").setImage(new Uint8Array(await sharp(file).resize(2048,1690,{fit:"fill"}).webp({quality:q,smartSubsample:true}).toBuffer()));
+const tex=async(file,q,name)=>doc.createTexture(name).setMimeType("image/webp").setImage(new Uint8Array(await sharp(file).resize(2048,1895,{fit:"fill"}).webp({quality:q,smartSubsample:true}).toBuffer()));
 const mesh=doc.createMesh("tee");
 const targets=[26000,24000,14000], names=["front","back","lining"];
 for(let k=0;k<3;k++){
@@ -32,7 +32,7 @@ for(let k=0;k<3;k++){
   const map=new Map(),pp=[],nn=[],uv=[],ii=[];
   for(const i of idx){let j=map.get(i);if(j===undefined){j=map.size;map.set(i,j);pp.push(P[i*3],P[i*3+1],P[i*3+2]);nn.push(N[i*3],N[i*3+1],N[i*3+2]);uv.push(pos[i*3]/W,pos[i*3+1]/H)}ii.push(j)}
   const m=doc.createMaterial(names[k]).setRoughnessFactor(.93).setMetallicFactor(0);
-  if(k<2) m.setBaseColorTexture(await tex("tee/"+names[k]+".png",86,names[k])).setNormalTexture(await tex("tee/"+names[k]+"_n.png",72,names[k]+"_n"));
+  if(k<2) m.setBaseColorTexture(await tex("tee2/"+names[k]+".png",86,names[k])).setNormalTexture(await tex("tee2/"+names[k]+"_n.png",72,names[k]+"_n"));
   else m.setBaseColorFactor([.0055,.0055,.0062,1]).setRoughnessFactor(1);
   const pr=doc.createPrimitive().setMaterial(m).setIndices(doc.createAccessor().setType("SCALAR").setArray(new Uint32Array(ii)).setBuffer(buffer))
    .setAttribute("POSITION",doc.createAccessor().setType("VEC3").setArray(new Float32Array(pp)).setBuffer(buffer))
@@ -43,4 +43,4 @@ for(let k=0;k<3;k++){
 const sc=doc.createScene(); sc.addChild(doc.createNode("tee").setMesh(mesh)); doc.getRoot().setDefaultScene(sc);
 await doc.transform(meshopt({encoder:MeshoptEncoder,level:"medium"}));
 const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({"meshopt.encoder":MeshoptEncoder,"meshopt.decoder":MeshoptDecoder});
-await io.write("tee/tee.glb",doc); console.log("glb KB",Math.round(fs.statSync("tee/tee.glb").size/1024));
+await io.write("tee2/tee.glb",doc); console.log("glb KB",Math.round(fs.statSync("tee2/tee.glb").size/1024));

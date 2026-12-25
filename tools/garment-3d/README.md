@@ -9,4 +9,4 @@ Result used by the site: `public/models/fraternite-de-sang.glb`.
 
 Crop offsets, seam, hood opening and pocket coordinates in `build.py` belong to this photo.
 
-`oculus-tee/`: the same pipeline for a T-shirt shot in two photos; run `look.py` (outlines), `build.py`, then `tee_glb.mjs`.
+`oculus-tee/`: the oversized T-shirt, from one flat picture. Copy it to `tee2/`, run `build.py`, then `tee_glb.mjs`.
