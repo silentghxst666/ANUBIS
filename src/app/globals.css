@@ -16,7 +16,7 @@
   --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
   /* Display face for the wordmark, headlines and section titles. Swap here to change it site-wide. */
-  --font-display: "Spectral", ui-serif, Georgia, serif;
+  --font-display: "Commissioner Variable", ui-sans-serif, system-ui, sans-serif;
 
   --ease-weight: cubic-bezier(0.16, 0.84, 0.24, 1);
 }
@@ -82,11 +82,11 @@ body {
   outline-offset: 3px;
 }
 
-/* Headlines and wordmark: Spectral, a light book serif that echoes the lettering on the hoodie. */
+/* Headlines and wordmark: Commissioner at its lightest, a humanist sans with a true Cyrillic. */
 @utility font-display {
   font-family: var(--font-display);
-  font-weight: 300;
-  letter-spacing: -0.015em;
+  font-weight: 200;
+  letter-spacing: -0.03em;
 }
 
 /* Small interface text: navigation, buttons, captions. */

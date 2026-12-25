@@ -10,8 +10,7 @@ import { BRAND_ICONS } from "@/lib/brand";
 // Self-hosted fonts (Latin + Cyrillic), bundled from npm — no runtime call to Google Fonts.
 import "@fontsource-variable/manrope";
 import "@fontsource-variable/jetbrains-mono";
-import "@fontsource/spectral/300.css";
-import "@fontsource/spectral/500.css";
+import "@fontsource-variable/commissioner";
 import "../globals.css";
 
 export function generateStaticParams() {
