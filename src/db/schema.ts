@@ -96,6 +96,8 @@ export const CREATE_VISIT_TABLES = [
     source text,
     device text NOT NULL
   )`,
+  // Added later: the size asked for in a "request".
+  "ALTER TABLE visits ADD COLUMN IF NOT EXISTS size text",
   "CREATE INDEX IF NOT EXISTS visits_day_visitor ON visits (day, visitor)",
   "CREATE TABLE IF NOT EXISTS visit_salts (day text PRIMARY KEY, salt text NOT NULL)",
 ];

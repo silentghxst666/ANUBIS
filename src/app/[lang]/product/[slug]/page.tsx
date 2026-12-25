@@ -12,6 +12,9 @@ import ProductModel from "@/components/ProductModel";
 import AddToCart from "@/components/AddToCart";
 
 export async function generateStaticParams() {
+  // Development runs this in a separate process, and two processes opening the embedded database
+  // at once corrupt it. Pages are rendered on request there anyway.
+  if (process.env.NODE_ENV === "development") return [];
   const products = await getProducts();
   return locales.flatMap((lang) => products.map((p) => ({ lang, slug: p.slug })));
 }
@@ -139,6 +142,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
           slug={product.slug}
           stock={product.stock}
           cartHref={`/${lang}/cart`}
+          requestText={`${(product.price > 0 ? t.request.text : t.request.textNoPrice).replace("{name}", `${product.name[lang]} (${product.sku})`)}\n${SITE_URL}/${lang}/product/${product.slug}`}
           labels={{
             size: t.size,
             selectSize: t.selectSize,
@@ -146,6 +150,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
             addToCart: t.addToCart,
             added: t.added,
             viewCart: t.viewCart,
+            request: t.request,
           }}
         />
 

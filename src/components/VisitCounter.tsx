@@ -12,7 +12,7 @@ export default function VisitCounter() {
   useEffect(() => {
     if (last.current === pathname) return;
     // Where the visitor came from is only known on the first page they open.
-    track("view", last.current === null ? document.referrer : "");
+    track("view", { referrer: last.current === null ? document.referrer : "" });
     last.current = pathname;
   }, [pathname]);
 

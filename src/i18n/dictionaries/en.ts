@@ -64,6 +64,15 @@ const en = {
     priceNote: "Charged in ₸. $ price is indicative.",
     view: "View",
     priceSoon: "Price coming soon",
+    request: {
+      checkout: "Message us on Instagram",
+      checkoutNote: "This size is not available right now. Message us and we will tell you when it will be.",
+      copied: "Your message is copied. Paste it into the chat.",
+      copyFailed: "Copy the message below and paste it into the chat.",
+      copyAgain: "Copy again",
+      text: "Hello! I am interested in {name}, size {size}. When will it be available?",
+      textNoPrice: "Hello! I am interested in {name}, size {size}. When will it be available, and what will it cost?",
+    },
     model: {
       title: "3D view",
       hint: "Drag to rotate",

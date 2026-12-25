@@ -114,6 +114,34 @@ function Report({ stats, length, names }: { stats: Stats; length: number; names:
               <Shares rows={[...sources].sort((a, b) => b[1] - a[1])} total={totals.visitors} />
             </Section>
           </div>
+          <div className="mt-16 max-w-2xl">
+            <Section title="Спрашивали размер, которого нет">
+              {stats.requests.length === 0 ? (
+                <p className="text-sm text-muted">
+                  Пока никто. Здесь появятся вещи и размеры, о которых написали в Instagram с кнопки на странице товара.
+                </p>
+              ) : (
+                <table className="w-full text-sm">
+                  <thead className="text-muted">
+                    <tr className="border-b border-line">
+                      <th className="pb-3 text-left font-normal">Название</th>
+                      <th className="pb-3 pl-4 text-right font-normal">Размер</th>
+                      <th className="pb-3 pl-4 text-right font-normal">Человек</th>
+                    </tr>
+                  </thead>
+                  <tbody className="tabular-nums">
+                    {stats.requests.map((r) => (
+                      <tr key={`${r.slug} ${r.size}`} className="border-b border-line">
+                        <td className="py-3">{names[r.slug] ?? r.slug}</td>
+                        <td className="py-3 pl-4 text-right">{r.size}</td>
+                        <td className="py-3 pl-4 text-right">{number.format(r.visitors)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </Section>
+          </div>
           <p className="mt-12 text-sm text-muted">
             С телефона {percent(stats.devices.phone, totals.visitors)}, с компьютера{" "}
             {percent(stats.devices.computer, totals.visitors)}. На русском {percent(stats.languages.ru, totals.visitors)}, на

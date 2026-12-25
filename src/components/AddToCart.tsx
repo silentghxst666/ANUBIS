@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { addToCart } from "@/lib/cart";
 import { track } from "@/lib/track";
+import type { Dictionary } from "@/i18n/dictionaries/en";
+import InstagramCheckout from "./InstagramCheckout";
 
 type Labels = {
   size: string;
@@ -12,26 +14,32 @@ type Labels = {
   addToCart: string;
   added: string;
   viewCart: string;
+  request: Dictionary["product"]["request"];
 };
 
 export default function AddToCart({
   slug,
   stock,
   cartHref,
+  requestText,
   labels,
 }: {
   slug: string;
   stock: Record<string, number>;
   cartHref: string;
+  /** Message about an unavailable size; "{size}" is filled in here. */
+  requestText: string;
   labels: Labels;
 }) {
   const sizes = Object.keys(stock);
   const [size, setSize] = useState<string | null>(sizes.length === 1 ? sizes[0] : null);
   const [added, setAdded] = useState(false);
   const soldOut = sizes.every((s) => stock[s] === 0);
+  // Sizes that are out of stock can be picked too: instead of the cart they lead to a message.
+  const request = size !== null && stock[size] === 0;
 
   function add() {
-    if (!size) return;
+    if (!size || request) return;
     addToCart(slug, size);
     track("cart");
     setAdded(true);
@@ -52,7 +60,7 @@ export default function AddToCart({
               type="button"
               role="radio"
               aria-checked={selected}
-              disabled={unavailable}
+              aria-label={unavailable ? `${s}, ${labels.soldOut}` : undefined}
               onClick={() => {
                 setSize(s);
                 setAdded(false);
@@ -60,8 +68,8 @@ export default function AddToCart({
               className={`h-12 border text-sm transition-colors duration-150 ${
                 selected
                   ? "border-fg bg-fg text-bg"
-                  : "border-line hover:border-fg disabled:hover:border-line"
-              } disabled:cursor-not-allowed disabled:text-muted disabled:line-through`}
+                  : `border-line hover:border-fg ${unavailable ? "text-muted" : ""}`
+              } ${unavailable && !soldOut ? "line-through" : ""}`}
             >
               {s}
             </button>
@@ -69,14 +77,24 @@ export default function AddToCart({
         })}
       </div>
 
-      <button
-        type="button"
-        onClick={add}
-        disabled={soldOut || !size}
-        className="label mt-4 h-12 w-full bg-fg text-bg transition-colors duration-150 hover:bg-fg/85 disabled:cursor-not-allowed disabled:bg-surface disabled:text-muted"
-      >
-        {soldOut ? labels.soldOut : size ? labels.addToCart : labels.selectSize}
-      </button>
+      {request ? (
+        // Keyed by size so the "copied" note never belongs to another size.
+        <InstagramCheckout
+          key={size}
+          orderText={requestText.replace("{size}", size)}
+          labels={labels.request}
+          onOpen={() => track("request", { size })}
+        />
+      ) : (
+        <button
+          type="button"
+          onClick={add}
+          disabled={!size}
+          className="label mt-6 h-12 w-full bg-fg text-bg transition-colors duration-150 hover:bg-fg/85 disabled:cursor-not-allowed disabled:bg-surface disabled:text-muted"
+        >
+          {size ? labels.addToCart : labels.selectSize}
+        </button>
+      )}
 
       <div aria-live="polite" className="min-h-6">
         {added && (

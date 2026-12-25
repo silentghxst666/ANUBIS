@@ -5,21 +5,50 @@ import type { Dictionary } from "@/i18n/dictionaries/en";
 import { INSTAGRAM_DM_URL } from "@/lib/contact";
 
 /**
+ * Copies during the click itself. The modern clipboard API finishes later, and by then the new tab
+ * has taken the focus and the browser refuses to copy.
+ */
+function copyNow(text: string): boolean {
+  const field = document.createElement("textarea");
+  field.value = text;
+  field.readOnly = true;
+  field.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
+  document.body.append(field);
+  const focused = document.activeElement;
+  field.select();
+  field.setSelectionRange(0, text.length);
+  let done = false;
+  try {
+    done = document.execCommand("copy");
+  } catch {}
+  field.remove();
+  if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
+  return done;
+}
+
+/**
  * Temporary checkout until online payment exists: copies a ready-made order summary and
  * opens the brand's Instagram direct messages, where payment and delivery are agreed.
  * Instagram can't prefill a DM, so the summary goes through the clipboard (and is shown
- * on screen in case the browser blocks clipboard access).
+ * on screen in case the browser blocks clipboard access). Product pages use it the same way
+ * to ask about a size that is out of stock.
  */
 export default function InstagramCheckout({
   orderText,
   labels,
+  onOpen,
 }: {
   orderText: string;
-  labels: Dictionary["cart"];
+  labels: Pick<Dictionary["cart"], "checkout" | "checkoutNote" | "copied" | "copyFailed" | "copyAgain">;
+  onOpen?: () => void;
 }) {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
 
   async function copy() {
+    if (copyNow(orderText)) {
+      setStatus("copied");
+      return;
+    }
     try {
       await navigator.clipboard.writeText(orderText);
       setStatus("copied");
@@ -36,7 +65,10 @@ export default function InstagramCheckout({
         href={INSTAGRAM_DM_URL}
         target="_blank"
         rel="noopener noreferrer"
-        onClick={() => void copy()}
+        onClick={() => {
+          void copy();
+          onOpen?.();
+        }}
         className="label flex h-12 w-full items-center justify-center bg-fg text-bg transition-colors duration-150 hover:bg-fg/85"
       >
         {labels.checkout}

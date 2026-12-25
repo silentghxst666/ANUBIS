@@ -12,7 +12,7 @@ import { SITE_URL } from "./site";
 const KEEP_DAYS = 400;
 /** More than any person does in a day; stops one address from flooding the table. */
 const MAX_PER_VISITOR = 300;
-const EVENTS = ["view", "cart", "instagram"];
+const EVENTS = ["view", "cart", "instagram", "request"];
 const BOTS = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|whatsapp|telegram|curl|wget|python|axios|node/i;
 
 const dayFormat = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Almaty" });
@@ -55,11 +55,15 @@ function sourceOf(referrer: string, utm: string, agent: string): string | null {
 
 export async function recordVisit(input: unknown, address: string, agent: string): Promise<void> {
   if (!agent || BOTS.test(agent) || typeof input !== "object" || input === null) return;
-  const { event, path, referrer, utm } = input as Record<string, unknown>;
+  const { event, path, referrer, utm, size } = input as Record<string, unknown>;
   if (typeof event !== "string" || !EVENTS.includes(event) || typeof path !== "string") return;
   const match = /^\/([a-z]{2})(?:\/(shop|cart|product\/([a-z0-9-]{1,80})))?\/?$/.exec(path);
   if (!match || !isLocale(match[1])) return;
   const page = match[3] ? "product" : (match[2] ?? "home");
+
+  // A request is always about one size of one product.
+  const asked = event === "request" ? String(size ?? "").slice(0, 20) : null;
+  if (asked !== null && !match[3]) return;
 
   const ready = await getDatabase();
   if (!ready) return;
@@ -71,12 +75,13 @@ export async function recordVisit(input: unknown, address: string, agent: string
     .slice(0, 20);
   const source = event === "view" ? sourceOf(String(referrer ?? "").slice(0, 500), String(utm ?? ""), agent) : null;
   const device = /mobile|android|iphone|ipad/i.test(agent) ? "phone" : "computer";
-  // Unknown product addresses are ignored rather than stored.
+  // Unknown products and sizes are ignored rather than stored.
   await db.execute(sql`
-    INSERT INTO visits (day, visitor, event, page, slug, lang, source, device)
-    SELECT ${day}, ${visitor}, ${event}, ${page}, ${match[3] ?? null}, ${match[1]}, ${source}, ${device}
+    INSERT INTO visits (day, visitor, event, page, slug, lang, source, device, size)
+    SELECT ${day}, ${visitor}, ${event}, ${page}, ${match[3] ?? null}, ${match[1]}, ${source}, ${device}, ${asked}
     WHERE (SELECT count(*) FROM visits WHERE day = ${day} AND visitor = ${visitor}) < ${MAX_PER_VISITOR}
-      AND (${match[3] ?? null}::text IS NULL OR EXISTS (SELECT 1 FROM products WHERE slug = ${match[3] ?? null}))
+      AND (${match[3] ?? null}::text IS NULL OR EXISTS (SELECT 1 FROM products WHERE slug = ${match[3] ?? null}
+        AND (${asked}::text IS NULL OR stock @> ${JSON.stringify([{ size: asked }])}::jsonb)))
   `);
 }
 
@@ -89,6 +94,8 @@ export type Stats = {
   previous: Totals | null;
   days: { day: string; visitors: number; views: number }[];
   products: { slug: string; visitors: number; cart: number }[];
+  /** People who asked about a size that is out of stock. */
+  requests: { slug: string; size: string; visitors: number }[];
   sources: { source: string | null; visitors: number }[];
   devices: Record<string, number>;
   languages: Record<string, number>;
@@ -114,7 +121,7 @@ export async function getStats(length: number): Promise<Stats | null> {
     SELECT ${sql.raw(column)} AS key, count(DISTINCT (day, visitor)) AS visitors
     FROM visits WHERE day BETWEEN ${from} AND ${to} GROUP BY 1`);
 
-  const [now, prev, first, days, products, sources, devices, languages] = await Promise.all([
+  const [now, prev, first, days, products, requests, sources, devices, languages] = await Promise.all([
     totals(from, to),
     totals(before, addDays(from, -1)),
     db.execute(sql`SELECT min(day) AS day FROM visits`),
@@ -126,6 +133,10 @@ export async function getStats(length: number): Promise<Stats | null> {
         count(DISTINCT (day, visitor)) FILTER (WHERE event = 'cart') AS cart
       FROM visits WHERE slug IS NOT NULL AND day BETWEEN ${from} AND ${to}
       GROUP BY slug ORDER BY 2 DESC, slug LIMIT 20`),
+    db.execute(sql`
+      SELECT slug, size, count(DISTINCT (day, visitor)) AS visitors
+      FROM visits WHERE event = 'request' AND day BETWEEN ${from} AND ${to}
+      GROUP BY slug, size ORDER BY 3 DESC, slug, size LIMIT 40`),
     // Each visitor belongs to the first named source of their day, or to none.
     db.execute(sql`
       SELECT source, count(*) AS visitors FROM (
@@ -153,6 +164,7 @@ export async function getStats(length: number): Promise<Stats | null> {
       return { day, visitors: n(row?.visitors), views: n(row?.views) };
     }),
     products: products.rows.map((r) => ({ slug: String(r.slug), visitors: n(r.visitors), cart: n(r.cart) })),
+    requests: requests.rows.map((r) => ({ slug: String(r.slug), size: String(r.size), visitors: n(r.visitors) })),
     sources: sources.rows.map((r) => ({ source: r.source === null ? null : String(r.source), visitors: n(r.visitors) })),
     devices: keyed(devices.rows),
     languages: keyed(languages.rows),
