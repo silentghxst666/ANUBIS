@@ -22,6 +22,9 @@ const SOURCE_RU: Record<string, string> = {
   "t.me": "Telegram",
   telegram: "Telegram",
   tiktok: "TikTok",
+  // QR codes in tools/print-kit
+  tag: "QR на бирке",
+  card: "QR на карточке",
   "web.telegram.org": "Telegram",
   "web.whatsapp.com": "WhatsApp",
   "facebook.com": "Facebook",

@@ -18,8 +18,10 @@ export async function POST(request: NextRequest) {
     const address = request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "";
     await recordVisit(JSON.parse(body), address, request.headers.get("user-agent") ?? "");
   } catch (error) {
-    // Counting must never get in a visitor's way.
-    if (!(error instanceof SyntaxError)) console.error("visit not counted", error);
+    if (error instanceof SyntaxError) return done();
+    // The page ignores the answer, so a failure here never gets in a visitor's way.
+    console.error("visit not counted", error);
+    return new Response(null, { status: 500 });
   }
   return done();
 }
