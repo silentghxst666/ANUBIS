@@ -18,8 +18,9 @@ export default function Footer({ dict }: { dict: Dictionary }) {
           <span>{dict.footer.city}</span>
           <span>© {new Date().getFullYear()} ANUBIS</span>
         </div>
-        {/* The wordmark spans the full column at every width. */}
-        <div className="@container mt-16 sm:mt-24">
+        {/* The wordmark spans the full column at every width. Its line box is taller than the letters
+            and overlaps the links above, so it must not take clicks. */}
+        <div className="@container pointer-events-none mt-16 sm:mt-24">
           <p aria-label="ANUBIS" className="font-display whitespace-nowrap -ml-[0.02em] text-[27cqw] leading-[0.8]">
             ANUBIS
           </p>

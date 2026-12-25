@@ -15,7 +15,6 @@ const en = {
   home: {
     kicker: "Collection 001, Origins",
     heroTitle: "Look twice",
-    heroText: "Clothing marked with drawings, signs and words",
     heroCta: "View the collection",
     collectionTitle: "Origins",
     viewAll: "Full collection",

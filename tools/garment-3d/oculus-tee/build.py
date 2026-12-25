@@ -3,7 +3,7 @@ hollow mesh + textures. The picture is almost pure black, so cut and seams are m
 soft folds are modelled, and the prints are taken from the picture pixel for pixel.
 Units: source pixels; u = distance from the centre line, Y = picture row."""
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 from scipy import ndimage as nd
 from skimage import measure
 from skimage.draw import polygon2mask
@@ -79,12 +79,6 @@ def ink(cx,flip,boxes):
     tint=nd.gaussian_filter(c,(2,2,0)); sat=1-tint.min(-1)/np.maximum(tint.max(-1),1); col=np.where((sat>.05)[...,None]&(l>120)[...,None],c/np.maximum(c.max(-1,keepdims=True),1),1.)
     return a,col*232
 aF,cF=ink(CF,False,[(297,838,697,1236),(680,1236,712,1268)]); aB,cB=ink(CB,True,[(1318,838,1716,1237)])
-# ANUBIS under the frame, flush with its right edge, in the brand typeface (replaces the old label)
-def word(text,right,top,width,k=8):
-    font=ImageFont.truetype("tee2/spectral-500.ttf",400); b=font.getbbox(text); font=ImageFont.truetype("tee2/spectral-500.ttf",int(400*width*k/(b[2]-b[0]))); b=font.getbbox(text)
-    m=Image.new("L",(b[2]-b[0]+4*k,b[3]-b[1]+4*k)); ImageDraw.Draw(m).text((2*k-b[0],2*k-b[1]),text,255,font=font); m=nd.gaussian_filter(np.asarray(m).astype(np.float32)/255,k*.22)
-    print("word height",(b[3]-b[1])/k); return nd.map_coordinates(m,[(ty-top+2)*k,(CB-tx-(right-m.shape[1]/k+2))*k],order=1)
-aB=np.maximum(aB,word("ANUBIS",1710,1254,136))
 # ---------------- textures
 up=lambda a:np.asarray(Image.fromarray(a.astype(np.float32)).resize((TW,TH_),Image.BICUBIC)); BASE=18.
 def tex(name,a,col,rel,d,w):

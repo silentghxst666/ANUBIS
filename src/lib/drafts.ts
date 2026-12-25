@@ -41,8 +41,8 @@ const OCULUS_TEE: Product = {
   color: "black",
   price: 0,
   stock: { S: 0, M: 0, L: 0, XL: 0 },
-  images: ["/products/oculus-1618/oversize-front.webp", "/products/oculus-1618/anubis-back.webp"],
-  model: "/models/oculus-1618-anubis.glb",
+  images: ["/products/oculus-1618/oversize-front.webp", "/products/oculus-1618/clean-back.webp"],
+  model: "/models/oculus-1618-clean.glb",
   isNew: true,
   published: true,
   position: -1,
@@ -67,6 +67,14 @@ const OCULUS_TEE_V2 = {
   description: OCULUS_TEE.description,
 };
 
-export const OCULUS_TEE_VERSIONS = [OCULUS_TEE_V1, OCULUS_TEE_V2];
+/** With the ANUBIS wordmark under the back print. */
+const OCULUS_TEE_V3 = {
+  marker: "update:oculus-clean",
+  model: "/models/oculus-1618-anubis.glb",
+  images: ["/products/oculus-1618/oversize-front.webp", "/products/oculus-1618/anubis-back.webp"],
+  description: OCULUS_TEE.description,
+};
+
+export const OCULUS_TEE_VERSIONS = [OCULUS_TEE_V1, OCULUS_TEE_V2, OCULUS_TEE_V3];
 export { OCULUS_TEE };
 export const DRAFTS = [HOODIE, OCULUS_TEE];

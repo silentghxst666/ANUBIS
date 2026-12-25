@@ -42,10 +42,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             ))}
           </h1>
           <div
-            className="intro mt-6 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between"
+            className="intro mt-10"
             style={{ "--intro-delay": "600ms" } as CSSProperties}
           >
-            <p className="max-w-md text-base leading-relaxed text-muted">{dict.home.heroText}</p>
             <Link
               href={`/${lang}/shop`}
               className="label flex h-12 w-fit shrink-0 items-center bg-fg px-6 text-bg transition-colors duration-150 hover:bg-fg/85"
