@@ -65,7 +65,7 @@ export default function ProductModel({
     };
     if (document.readyState === "complete") later();
     else window.addEventListener("load", later, { once: true });
-    const observer = new IntersectionObserver(([entry]) => setActive(entry.isIntersecting));
+    const observer = new IntersectionObserver((entries) => setActive(entries[entries.length - 1].isIntersecting));
     if (wrap.current) observer.observe(wrap.current);
     return () => {
       window.removeEventListener("load", later);

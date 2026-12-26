@@ -172,7 +172,7 @@ export type HeroEye = { setTheme(theme: Theme): void; setActive(active: boolean)
 export async function startHeroEye(
   canvas: HTMLCanvasElement,
   spot: HTMLElement,
-  options: { theme: Theme; onFirstFrame: () => void; onGiveUp: (tooSlow: boolean) => void; signal: AbortSignal; calm?: boolean; still?: number },
+  options: { theme: Theme; onFirstFrame: () => void; onStop: (reason: "slow" | "lost") => void; signal: AbortSignal; calm?: boolean; still?: number },
 ): Promise<HeroEye | null> {
   const gl = canvas.getContext("webgl2", {
     alpha: true,
@@ -277,7 +277,7 @@ export async function startHeroEye(
   let lightGoal = light;
   let time = options.still ?? START;
   const meteor = { wait: 3, t: 0, life: 0, x: 0, y: 0, dx: 0, dy: 0 };
-  const reach = options.calm ? 0.45 : 1;
+  const reach = options.calm ? 0.8 : 1;
   const pose = () => ({
     x: Math.sin(time * 0.22) * (options.calm ? 0.25 : 0.45) + eased.x * 0.5 * reach,
     y: -Math.sin(time * 0.17) * 0.1 - eased.y * 0.25 * reach,
@@ -353,9 +353,26 @@ export async function startHeroEye(
   let frame = 0;
   let last = 0;
   let stopped = false;
-  // Governor: watches the real frame rate. A little slow: fewer pixels. Very slow, or slow even
-  // with few pixels: the still picture. The verdict comes within a second or two.
-  const pace = { frames: 0, slow: 0, time: 0, skip: 10 };
+  // Governor: watches the typical time between frames, so single hiccups don't count. 30 frames a
+  // second is fine: browsers hold pages to that to save battery. Below 25 the picture gets fewer
+  // pixels; the still picture returns only if the device can't manage 15 again and again.
+  const pace = { gaps: [] as number[], time: 0, skip: 10, failed: 0 };
+  const tooSlow = () => {
+    const typical = pace.gaps.sort((a, b) => a - b)[pace.gaps.length >> 1];
+    pace.gaps = [];
+    pace.time = 0;
+    if (typical < 40) {
+      pace.failed = 0;
+      return false;
+    }
+    if (detail > 0.6) {
+      detail = typical > 80 ? 0.5 : detail - 0.25;
+      pace.skip = 5;
+      measure();
+      return false;
+    }
+    return typical > 66 && ++pace.failed >= 2;
+  };
 
   const loop = (now: number) => {
     frame = requestAnimationFrame(loop);
@@ -363,22 +380,12 @@ export async function startHeroEye(
     last = now;
     if (pace.skip > 0) pace.skip--;
     else if (gap < 1000) {
-      pace.frames++;
+      pace.gaps.push(gap);
       pace.time += gap;
-      if (gap > 24) pace.slow++;
-      if (pace.frames >= 45 || pace.time > 1200) {
-        if (pace.slow > pace.frames / 2) {
-          if (detail > 0.6 && pace.time / pace.frames < 45) {
-            detail -= 0.25;
-            pace.skip = 10;
-            measure();
-          } else {
-            stop();
-            options.onGiveUp(true);
-            return;
-          }
-        }
-        pace.frames = pace.slow = pace.time = 0;
+      if (pace.time > 1000 && pace.gaps.length >= 6 && tooSlow()) {
+        stop();
+        options.onStop("slow");
+        return;
       }
     }
     draw(Math.min(gap / 1000, 1 / 20));
@@ -386,7 +393,8 @@ export async function startHeroEye(
   const sync = () => {
     cancelAnimationFrame(frame);
     last = 0;
-    pace.frames = pace.slow = pace.time = 0;
+    pace.gaps = [];
+    pace.time = 0;
     pace.skip = Math.max(pace.skip, 5);
     if (active && !stopped) frame = requestAnimationFrame(loop);
   };
@@ -400,7 +408,7 @@ export async function startHeroEye(
   const onLost = (e: Event) => {
     e.preventDefault();
     stop();
-    options.onGiveUp(false);
+    options.onStop("lost");
   };
   const resize = new ResizeObserver(() => {
     measure();
