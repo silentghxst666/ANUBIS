@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef } from "react";
 
 /**
  * Paragraph whose words light up one by one as it scrolls through the viewport.
  * The full text is always in the DOM (readable by screen readers and search engines);
- * only the opacity of each word changes.
+ * only the colour of a word changes, and only when its turn comes, so scrolling stays light.
  */
 export default function ScrollWords({ text, className = "" }: { text: string; className?: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
@@ -14,8 +14,13 @@ export default function ScrollWords({ text, className = "" }: { text: string; cl
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    let lit = 0;
+    const light = (count: number) => {
+      for (let i = Math.min(lit, count); i < Math.max(lit, count); i++) el.children[i]?.classList.toggle("text-fg/25", i >= count);
+      lit = count;
+    };
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      el.style.setProperty("--progress", "1");
+      light(el.children.length);
       return;
     }
 
@@ -28,7 +33,7 @@ export default function ScrollWords({ text, className = "" }: { text: string; cl
       const start = vh * 0.85;
       const end = vh * 0.45;
       const progress = (start - rect.top) / (start - end + rect.height);
-      el.style.setProperty("--progress", String(Math.min(Math.max(progress, 0), 1)));
+      light(Math.round(Math.min(Math.max(progress, 0), 1) * el.children.length));
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -45,15 +50,11 @@ export default function ScrollWords({ text, className = "" }: { text: string; cl
   }, []);
 
   return (
-    <p ref={ref} className={className} style={{ "--progress": 0 } as CSSProperties}>
+    <p ref={ref} className={className}>
       {words.map((word, i) => (
         <span
           key={i}
-          className="transition-opacity duration-500"
-          style={{
-            // Each word fades in over its own slice of the scroll progress.
-            opacity: `clamp(0.25, calc((var(--progress) * ${words.length} - ${i}) * 1), 1)`,
-          }}
+          className="text-fg/25 transition-colors duration-500"
         >
           {word}{" "}
         </span>

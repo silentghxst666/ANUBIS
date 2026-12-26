@@ -4,7 +4,6 @@ import { locales } from "@/i18n/config";
 import { assertLocale, getDictionary } from "@/i18n/get-dictionary";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import Cursor from "@/components/Cursor";
 import VisitCounter from "@/components/VisitCounter";
 import { SITE_URL } from "@/lib/site";
 import { themeBootScript } from "@/lib/theme";
@@ -64,7 +63,6 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         </main>
         <Footer dict={dict} />
         <VisitCounter />
-        <Cursor viewLabel={dict.product.view} />
       </body>
     </html>
   );

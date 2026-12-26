@@ -164,7 +164,7 @@ function GoldenPiece({
   const [front, back] = product.images;
   const photo = `object-contain contrast-125 p-[2%] pb-[7%] transition-opacity duration-300 ${photoClass}`;
   return (
-    <Link href={href} data-cursor="view" className={`group absolute ${className}`}>
+    <Link href={href} className={`group absolute ${className}`}>
       <Image
         src={front}
         alt={name}

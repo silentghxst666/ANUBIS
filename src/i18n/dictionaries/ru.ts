@@ -64,7 +64,6 @@ const ru: Dictionary = {
     collection: "Коллекция",
     sku: "Артикул",
     priceNote: "Оплата в ₸. Цена в $ указана для ориентира.",
-    view: "Смотреть",
     priceSoon: "Цена скоро появится",
     request: {
       checkout: "Написать в Instagram",

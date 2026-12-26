@@ -62,7 +62,6 @@ const en = {
     collection: "Collection",
     sku: "Item no.",
     priceNote: "Charged in ₸. $ price is indicative.",
-    view: "View",
     priceSoon: "Price coming soon",
     request: {
       checkout: "Message us on Instagram",

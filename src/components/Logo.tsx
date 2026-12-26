@@ -1,4 +1,4 @@
-import { EYE_PATH, EYE_VIEWBOX } from "./experience/eye-path";
+import { EYE_PATH, EYE_VIEWBOX } from "./eye-path";
 
 /** The Eye of Horus sigil, drawn in the current text colour so it follows the theme. */
 export function Sigil({ className = "" }: { className?: string }) {

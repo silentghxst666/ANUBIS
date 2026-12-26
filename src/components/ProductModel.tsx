@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Dictionary } from "@/i18n/dictionaries/en";
+import { isSoftwareRenderer } from "@/lib/webgl";
 import type { ModelCommand } from "./experience/ModelScene";
 
 // three.js and the model are downloaded only on product pages that have one.
@@ -22,10 +23,14 @@ class KeepPoster extends Component<{ children: ReactNode; onFail: () => void }, 
   }
 }
 
+/** False without graphics acceleration too: drawn by the processor, 3D would freeze the page. */
 function supportsWebGL() {
   try {
     const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2"));
+    const gl = canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+    const able = gl !== null && !isSoftwareRenderer(gl);
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return able;
   } catch {
     return false;
   }
@@ -50,14 +55,20 @@ export default function ProductModel({
   const [command, setCommand] = useState<ModelCommand | null>(null);
 
   useEffect(() => {
-    // After first paint, so the photo and the buy button are never delayed by 3D.
-    const id = window.setTimeout(() => {
-      if (supportsWebGL()) setSetup({ calm: window.matchMedia("(prefers-reduced-motion: reduce)").matches });
-      else setState("failed");
-    }, 150);
+    // After the page has fully loaded, so the photo and the buy button are never delayed by 3D.
+    let id = 0;
+    const later = () => {
+      id = window.setTimeout(() => {
+        if (supportsWebGL()) setSetup({ calm: window.matchMedia("(prefers-reduced-motion: reduce)").matches });
+        else setState("failed");
+      }, 300);
+    };
+    if (document.readyState === "complete") later();
+    else window.addEventListener("load", later, { once: true });
     const observer = new IntersectionObserver(([entry]) => setActive(entry.isIntersecting));
     if (wrap.current) observer.observe(wrap.current);
     return () => {
+      window.removeEventListener("load", later);
       window.clearTimeout(id);
       observer.disconnect();
     };

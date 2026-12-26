@@ -28,7 +28,7 @@ export default function ProductCard({
           : null;
 
   return (
-    <Link href={`/${lang}/product/${product.slug}`} className="group block" data-cursor="view">
+    <Link href={`/${lang}/product/${product.slug}`} className="group block">
       <ProductVisual
         product={product}
         swap

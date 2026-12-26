@@ -1,13 +1,13 @@
 "use client";
 
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, OrbitControls, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 
 // Interactive garment viewer: drag to turn, pinch or use the buttons to zoom. Lights are local
-// (no HDR download). The model is centred on the origin and about 2 units tall.
+// (no HDR download). Frames are drawn only while something moves. The model is centred on the origin and about 2 units tall.
 
 export type ModelCommand = { kind: "front" | "back" | "in" | "out"; at: number };
 
@@ -49,17 +49,50 @@ function CameraLights() {
   );
 }
 
-function Controls({ command, spin }: { command: ModelCommand | null; spin: number }) {
+/**
+ * Watches the real frame rate while the model turns by itself: too slow means fewer pixels,
+ * and still too slow means no idle turn, so the page around it stays quick.
+ */
+function Pace({ onSlow }: { onSlow: () => void }) {
+  const count = useRef({ frames: -15, slow: 0 });
+  useFrame((_, delta) => {
+    if (delta > 1) return;
+    const c = count.current;
+    c.frames++;
+    if (c.frames > 0 && delta > 0.034) c.slow++;
+    if (c.frames >= 40) {
+      if (c.slow > 20) onSlow();
+      c.frames = -10;
+      c.slow = 0;
+    }
+  });
+  return null;
+}
+
+function Controls({
+  command,
+  spin,
+  turning,
+  onTouch,
+}: {
+  command: ModelCommand | null;
+  spin: number;
+  /** True while the model turns by itself. */
+  turning: boolean;
+  /** The visitor took over, or the idle turn is complete. */
+  onTouch: () => void;
+}) {
   const controls = useRef<OrbitControlsImpl>(null);
   const gl = useThree((s) => s.gl);
   const goal = useRef<{ angle?: number; distance?: number } | null>(null);
-  const touched = useRef(false);
+  const invalidate = useThree((s) => s.invalidate);
+  const turned = useRef({ last: 0, sum: 0 });
 
   useEffect(() => {
     const el = gl.domElement;
     // The wheel zooms only after the visitor has grabbed the model, so it never traps scrolling.
     const grab = () => {
-      touched.current = true;
+      onTouch();
       goal.current = null;
       if (controls.current) controls.current.enableZoom = true;
     };
@@ -72,23 +105,31 @@ function Controls({ command, spin }: { command: ModelCommand | null; spin: numbe
       el.removeEventListener("pointerdown", grab);
       el.removeEventListener("pointerleave", leave);
     };
-  }, [gl]);
+  }, [gl, onTouch]);
 
   useEffect(() => {
     const c = controls.current;
     if (!command || !c) return;
-    touched.current = true;
+    onTouch();
     const distance = c.object.position.distanceTo(c.target);
     if (command.kind === "front") goal.current = { angle: 0 };
     if (command.kind === "back") goal.current = { angle: Math.PI };
     if (command.kind === "in") goal.current = { distance: Math.max(NEAR, distance * 0.72) };
     if (command.kind === "out") goal.current = { distance: Math.min(FAR, distance * 1.38) };
-  }, [command]);
+    invalidate();
+  }, [command, onTouch, invalidate]);
 
   useFrame((_, delta) => {
     const c = controls.current;
     if (!c) return;
-    c.autoRotate = !touched.current;
+    if (turning) {
+      // One full turn shows every side; after it the model rests facing front.
+      const angle = c.getAzimuthalAngle();
+      const step = angle - turned.current.last;
+      turned.current.sum += Math.abs(Math.atan2(Math.sin(step), Math.cos(step)));
+      turned.current.last = angle;
+      if (turned.current.sum >= Math.PI * 2) onTouch();
+    }
     const g = goal.current;
     if (!g) return;
     const k = 1 - Math.exp(-6 * Math.min(delta, 1 / 20));
@@ -107,6 +148,7 @@ function Controls({ command, spin }: { command: ModelCommand | null; spin: numbe
     c.object.position.setFromSpherical(offset).add(c.target);
     c.update();
     if (left < 0.004) goal.current = null;
+    invalidate();
   });
 
   return (
@@ -121,6 +163,7 @@ function Controls({ command, spin }: { command: ModelCommand | null; spin: numbe
       maxDistance={FAR}
       minPolarAngle={Math.PI * 0.22}
       maxPolarAngle={Math.PI * 0.68}
+      autoRotate={turning}
       autoRotateSpeed={spin}
     />
   );
@@ -141,10 +184,18 @@ export default function ModelScene({
   command: ModelCommand | null;
   onReady: () => void;
 }) {
+  const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio || 1, 1.75));
+  const [turning, setTurning] = useState(true);
+  const onTouch = useCallback(() => setTurning(false), []);
+  const onSlow = useCallback(() => {
+    if (dpr > 1) setDpr(1);
+    else setTurning(false);
+  }, [dpr]);
+
   return (
     <Canvas
-      dpr={[1, 2]}
-      frameloop={active ? "always" : "never"}
+      dpr={dpr}
+      frameloop={!active ? "never" : turning ? "always" : "demand"}
       camera={{ position: [0, 0.24, 4.6], fov: 30, near: 0.1, far: 30 }}
       gl={{ antialias: true, alpha: true }}
       onCreated={({ gl }) => {
@@ -163,7 +214,8 @@ export default function ModelScene({
       <Suspense fallback={null}>
         <Garment url={url} onReady={onReady} />
       </Suspense>
-      <Controls command={command} spin={calm ? 0.6 : 1.4} />
+      {turning && <Pace onSlow={onSlow} />}
+      <Controls command={command} spin={calm ? 0.6 : 1.4} turning={turning} onTouch={onTouch} />
     </Canvas>
   );
 }

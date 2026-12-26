@@ -153,23 +153,52 @@ body {
   stroke-dashoffset: 0;
 }
 
-/* White-on-dark artwork (the SVG sigil is black) that stays dark-on-light in the light theme. */
-.theme-invert {
-  filter: invert(1);
+/* Hero: where the eye sits. Wide screens: to the right of the headline; upright ones: above it.
+   heroEye.ts reads this box, so the moving eye always lands exactly on the still one. */
+.hero-stage {
+  container-type: size;
+  overflow: hidden;
+  transition: background-color 0.6s var(--ease-weight);
 }
-:root[data-theme="light"] .theme-invert {
-  filter: none;
+:root[data-theme="light"] .hero-stage {
+  background-color: #f1f1f1;
 }
-
-/* Custom cursor is on: hide the system arrow except where text is typed. */
-html.has-cursor,
-html.has-cursor a,
-html.has-cursor button {
-  cursor: none;
+.hero-spot,
+.hero-halo {
+  position: absolute;
+  top: 39.5cqh;
+  left: calc(50cqw + clamp(0px, (100cqw - 115cqh) * 0.642, 38.5cqh));
+  translate: -50% -50%;
 }
-html.has-cursor input,
-html.has-cursor textarea {
-  cursor: text;
+.hero-spot {
+  width: calc(clamp(27.9cqh, 29.8cqw, 50.7cqh) * 1.2);
+  aspect-ratio: 1;
+}
+.hero-still {
+  background: url("/hero/eye-dark.webp") center / contain no-repeat;
+}
+:root[data-theme="light"] .hero-still {
+  background-image: url("/hero/eye-light.webp");
+}
+/* Soft light behind the eye, dark theme only. */
+.hero-halo {
+  width: calc(clamp(27.9cqh, 29.8cqw, 50.7cqh) * 2.25);
+  aspect-ratio: 1;
+  background: radial-gradient(
+    closest-side,
+    rgb(237 242 255 / 0.13),
+    rgb(237 242 255 / 0.085) 24%,
+    rgb(237 242 255 / 0.05) 42%,
+    rgb(237 242 255 / 0.034) 51%,
+    rgb(237 242 255 / 0.05) 54%,
+    rgb(237 242 255 / 0.02) 57%,
+    rgb(237 242 255 / 0.008) 76%,
+    transparent
+  );
+  transition: opacity 0.6s var(--ease-weight);
+}
+:root[data-theme="light"] .hero-halo {
+  opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
